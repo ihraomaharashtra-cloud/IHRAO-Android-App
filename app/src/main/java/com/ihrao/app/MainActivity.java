@@ -11,9 +11,11 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.DocumentReference;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
 
@@ -103,6 +105,9 @@ public class MainActivity extends Activity {
             button.setOnClickListener(v -> showMemberRegistration());
 
         } else if (name.equals("Member Login")) {
+            button.setOnClickListener(v -> showMemberLogin());
+
+        } else if (name.equals("Digital ID Card")) {
             button.setOnClickListener(v -> showMemberLogin());
         }
     }
@@ -344,8 +349,24 @@ public class MainActivity extends Activity {
         addText("Address: " + data.get("address"),
                 18, Color.BLACK);
 
-        addText("Status: " + data.get("status"),
+        String status = String.valueOf(data.get("status"));
+
+        addText("Status: " + status,
                 18, Color.GREEN);
+
+        if ("approved".equals(status)
+                && data.get("memberId") != null) {
+
+            addText("IHRAO MEMBER ID",
+                    20, Color.BLUE);
+
+            addText(String.valueOf(data.get("memberId")),
+                    24, Color.GREEN);
+
+            addText("Approval Date: "
+                    + data.get("approvedAt"),
+                    16, Color.BLACK);
+        }
 
         Button logout = new Button(this);
         logout.setText("Logout");
@@ -492,16 +513,14 @@ public class MainActivity extends Activity {
             .addOnSuccessListener(result -> {
 
                 if (result.isEmpty()) {
-                    addText("No Members Found",
-                            18, Color.RED);
+                    addText("No Members Found", 18, Color.RED);
                     return;
                 }
 
                 addText("Total Members: " + result.size(),
                         18, Color.GREEN);
 
-                for (DocumentSnapshot document
-                        : result.getDocuments()) {
+                for (DocumentSnapshot document : result.getDocuments()) {
 
                     addText("Name: " + document.getString("name"),
                             18, Color.BLACK);
@@ -513,11 +532,20 @@ public class MainActivity extends Activity {
                             16, Color.BLACK);
 
                     String status = document.getString("status");
+                    String memberDocId = document.getId();
 
                     addText("Status: " + status,
                             18, Color.BLUE);
 
-                    String memberId = document.getId();
+                    if ("approved".equals(status)) {
+                        addText("Member ID: "
+                                + document.getString("memberId"),
+                                18, Color.GREEN);
+
+                        addText("Approval Date: "
+                                + document.getTimestamp("approvedAt"),
+                                16, Color.BLACK);
+                    }
 
                     if ("pending".equals(status)) {
 
@@ -528,21 +556,82 @@ public class MainActivity extends Activity {
                         approve.setOnClickListener(v -> {
                             approve.setEnabled(false);
 
-                            db.collection("Members")
-                                .document(memberId)
-                                .update("status", "approved")
-                                .addOnSuccessListener(unused -> {
-                                    Toast.makeText(this,
-                                            "Member Approved",
-                                            Toast.LENGTH_SHORT).show();
-                                    showMembers();
-                                })
-                                .addOnFailureListener(error -> {
-                                    approve.setEnabled(true);
-                                    Toast.makeText(this,
-                                            "Error: " + error.getMessage(),
-                                            Toast.LENGTH_LONG).show();
-                                });
+                            DocumentReference counterRef =
+                                    db.collection("Counters")
+                                    .document("memberId");
+
+                            DocumentReference memberRef =
+                                    db.collection("Members")
+                                    .document(memberDocId);
+
+                            db.runTransaction(transaction -> {
+
+                                DocumentSnapshot counter =
+                                        transaction.get(counterRef);
+
+                                DocumentSnapshot member =
+                                        transaction.get(memberRef);
+
+                                if (!counter.exists()) {
+                                    throw new IllegalStateException(
+                                            "Counter document not found");
+                                }
+
+                                if (!member.exists()
+                                        || !"pending".equals(
+                                        member.getString("status"))) {
+                                    throw new IllegalStateException(
+                                            "Member is not pending");
+                                }
+
+                                Long lastNumber =
+                                        counter.getLong("lastNumber");
+
+                                if (lastNumber == null) {
+                                    throw new IllegalStateException(
+                                            "Counter number missing");
+                                }
+
+                                long nextNumber = lastNumber + 1;
+
+                                String newMemberId =
+                                        String.format(
+                                        Locale.US,
+                                        "IHRAO-MH-%04d",
+                                        nextNumber);
+
+                                transaction.update(
+                                        counterRef,
+                                        "lastNumber",
+                                        nextNumber);
+
+                                transaction.update(
+                                        memberRef,
+                                        "status", "approved",
+                                        "memberId", newMemberId,
+                                        "approvedAt",
+                                        FieldValue.serverTimestamp());
+
+                                return newMemberId;
+
+                            }).addOnSuccessListener(newMemberId -> {
+
+                                Toast.makeText(this,
+                                        "Approved! Member ID: "
+                                        + newMemberId,
+                                        Toast.LENGTH_LONG).show();
+
+                                showMembers();
+
+                            }).addOnFailureListener(error -> {
+
+                                approve.setEnabled(true);
+
+                                Toast.makeText(this,
+                                        "Approval Error: "
+                                        + error.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+                            });
                         });
 
                         Button reject = new Button(this);
@@ -553,7 +642,7 @@ public class MainActivity extends Activity {
                             reject.setEnabled(false);
 
                             db.collection("Members")
-                                .document(memberId)
+                                .document(memberDocId)
                                 .update("status", "rejected")
                                 .addOnSuccessListener(unused -> {
                                     Toast.makeText(this,
