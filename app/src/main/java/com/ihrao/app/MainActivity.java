@@ -4,6 +4,7 @@ package com.ihrao.app;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Bitmap;
 import android.view.Gravity;
 import android.widget.*;
 
@@ -12,15 +13,21 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.Timestamp;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Locale;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public class MainActivity extends Activity {
 
     LinearLayout layout;
-    String selectedLanguage = "mr";
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -73,10 +80,7 @@ public class MainActivity extends Activity {
         button.setText(name);
         layout.addView(button);
 
-        button.setOnClickListener(v -> {
-            selectedLanguage = language;
-            showHomeScreen();
-        });
+        button.setOnClickListener(v -> showHomeScreen());
     }
 
     private void showHomeScreen() {
@@ -100,14 +104,10 @@ public class MainActivity extends Activity {
 
         if (name.equals("Admin Login")) {
             button.setOnClickListener(v -> showAdminLogin());
-
         } else if (name.equals("Member Registration")) {
             button.setOnClickListener(v -> showMemberRegistration());
-
-        } else if (name.equals("Member Login")) {
-            button.setOnClickListener(v -> showMemberLogin());
-
-        } else if (name.equals("Digital ID Card")) {
+        } else if (name.equals("Member Login")
+                || name.equals("Digital ID Card")) {
             button.setOnClickListener(v -> showMemberLogin());
         }
     }
@@ -161,23 +161,19 @@ public class MainActivity extends Activity {
             if (n.isEmpty() || ph.isEmpty()
                     || em.isEmpty() || ad.isEmpty()
                     || pw.isEmpty()) {
-
-                Toast.makeText(this,
-                        "Please fill all details",
+                Toast.makeText(this, "Please fill all details",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
 
             if (ph.length() != 10) {
-                Toast.makeText(this,
-                        "Enter valid 10 digit mobile number",
+                Toast.makeText(this, "Enter valid 10 digit mobile number",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
 
             if (pw.length() < 6) {
-                Toast.makeText(this,
-                        "Password must be at least 6 characters",
+                Toast.makeText(this, "Password must be at least 6 characters",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -185,63 +181,50 @@ public class MainActivity extends Activity {
             register.setEnabled(false);
 
             auth.createUserWithEmailAndPassword(em, pw)
-                .addOnCompleteListener(this, task -> {
+                    .addOnCompleteListener(this, task -> {
 
-                    if (task.isSuccessful()
-                            && auth.getCurrentUser() != null) {
+                if (task.isSuccessful()
+                        && auth.getCurrentUser() != null) {
 
-                        String uid = auth.getCurrentUser().getUid();
+                    String uid = auth.getCurrentUser().getUid();
 
-                        Map<String, Object> member =
-                                new HashMap<>();
+                    Map<String, Object> member = new HashMap<>();
+                    member.put("name", n);
+                    member.put("phone", ph);
+                    member.put("email", em);
+                    member.put("address", ad);
+                    member.put("status", "pending");
+                    member.put("createdAt", FieldValue.serverTimestamp());
 
-                        member.put("name", n);
-                        member.put("phone", ph);
-                        member.put("email", em);
-                        member.put("address", ad);
-                        member.put("status", "pending");
-                        member.put("createdAt",
-                                FieldValue.serverTimestamp());
-
-                        db.collection("Members")
-                            .document(uid)
+                    db.collection("Members").document(uid)
                             .set(member)
                             .addOnSuccessListener(result -> {
-
                                 auth.signOut();
-
                                 Toast.makeText(this,
                                         "Registration Successful",
                                         Toast.LENGTH_LONG).show();
-
                                 showHomeScreen();
                             })
                             .addOnFailureListener(error -> {
-
                                 auth.signOut();
-
                                 Toast.makeText(this,
                                         "Registration Save Failed: "
-                                        + error.getMessage(),
+                                                + error.getMessage(),
                                         Toast.LENGTH_LONG).show();
-
                                 showHomeScreen();
                             });
 
-                    } else {
+                } else {
+                    register.setEnabled(true);
+                    String message = task.getException() != null
+                            ? task.getException().getMessage()
+                            : "Unknown error";
 
-                        register.setEnabled(true);
-
-                        String message =
-                                task.getException() != null
-                                ? task.getException().getMessage()
-                                : "Unknown error";
-
-                        Toast.makeText(this,
-                                "Registration Failed: " + message,
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+                    Toast.makeText(this,
+                            "Registration Failed: " + message,
+                            Toast.LENGTH_LONG).show();
+                }
+            });
         });
     }
 
@@ -276,8 +259,7 @@ public class MainActivity extends Activity {
             String p = password.getText().toString();
 
             if (e.isEmpty() || p.isEmpty()) {
-                Toast.makeText(this,
-                        "Email आणि Password भरा",
+                Toast.makeText(this, "Email आणि Password भरा",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -285,50 +267,41 @@ public class MainActivity extends Activity {
             login.setEnabled(false);
 
             auth.signInWithEmailAndPassword(e, p)
-                .addOnCompleteListener(this, task -> {
+                    .addOnCompleteListener(this, task -> {
 
-                    if (task.isSuccessful()
-                            && auth.getCurrentUser() != null) {
+                if (task.isSuccessful()
+                        && auth.getCurrentUser() != null) {
 
-                        String uid = auth.getCurrentUser().getUid();
+                    String uid = auth.getCurrentUser().getUid();
 
-                        db.collection("Members")
-                            .document(uid)
+                    db.collection("Members").document(uid)
                             .get()
                             .addOnSuccessListener(document -> {
-
                                 if (document.exists()) {
                                     showMemberProfile(document.getData());
                                 } else {
                                     auth.signOut();
-
                                     Toast.makeText(this,
                                             "Member Record Not Found",
                                             Toast.LENGTH_LONG).show();
-
                                     showHomeScreen();
                                 }
                             })
                             .addOnFailureListener(error -> {
-
                                 auth.signOut();
-
                                 Toast.makeText(this,
                                         "Profile Error: "
-                                        + error.getMessage(),
+                                                + error.getMessage(),
                                         Toast.LENGTH_LONG).show();
-
                                 showHomeScreen();
                             });
 
-                    } else {
-                        login.setEnabled(true);
-
-                        Toast.makeText(this,
-                                "Member Login Failed",
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+                } else {
+                    login.setEnabled(true);
+                    Toast.makeText(this, "Member Login Failed",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
         });
     }
 
@@ -337,35 +310,26 @@ public class MainActivity extends Activity {
 
         addText("IHRAO Member Profile", 26, Color.BLUE);
 
-        addText("Name: " + data.get("name"),
-                18, Color.BLACK);
-
-        addText("Mobile: " + data.get("phone"),
-                18, Color.BLACK);
-
-        addText("Email: " + data.get("email"),
-                18, Color.BLACK);
-
-        addText("Address: " + data.get("address"),
-                18, Color.BLACK);
+        addText("Name: " + data.get("name"), 18, Color.BLACK);
+        addText("Mobile: " + data.get("phone"), 18, Color.BLACK);
+        addText("Email: " + data.get("email"), 18, Color.BLACK);
+        addText("Address: " + data.get("address"), 18, Color.BLACK);
 
         String status = String.valueOf(data.get("status"));
-
-        addText("Status: " + status,
-                18, Color.GREEN);
+        addText("Status: " + status, 18, Color.GREEN);
 
         if ("approved".equals(status)
                 && data.get("memberId") != null) {
 
-            addText("IHRAO MEMBER ID",
-                    20, Color.BLUE);
-
+            addText("IHRAO MEMBER ID", 20, Color.BLUE);
             addText(String.valueOf(data.get("memberId")),
                     24, Color.GREEN);
 
-            addText("Approval Date: "
-                    + data.get("approvedAt"),
-                    16, Color.BLACK);
+            Button idCard = new Button(this);
+            idCard.setText("View Digital ID Card");
+            layout.addView(idCard);
+
+            idCard.setOnClickListener(v -> showDigitalIdCard(data));
         }
 
         Button logout = new Button(this);
@@ -376,6 +340,87 @@ public class MainActivity extends Activity {
             auth.signOut();
             showHomeScreen();
         });
+    }
+
+    private void showDigitalIdCard(Map<String, Object> data) {
+        layout.removeAllViews();
+
+        addText("IHRAO DIGITAL ID CARD", 26, Color.BLUE);
+        addText("INTERNATIONAL HUMAN RIGHTS\nAMBASSADORS ORGANISATION",
+                15, Color.BLACK);
+
+        addText("PROFILE PHOTO", 16, Color.GRAY);
+        addText("👤", 45, Color.BLUE);
+
+        addText("Full Name: " + data.get("name"), 18, Color.BLACK);
+        addText("Member ID: " + data.get("memberId"), 20, Color.BLUE);
+        addText("Mobile: " + data.get("phone"), 16, Color.BLACK);
+        addText("Email: " + data.get("email"), 16, Color.BLACK);
+        addText("Address: " + data.get("address"), 16, Color.BLACK);
+        addText("Designation: " + valueOf(data.get("designation")),
+                17, Color.BLACK);
+        addText("District: " + valueOf(data.get("district")),
+                17, Color.BLACK);
+        addText("Approval Date: " + formatDate(data.get("approvedAt")),
+                16, Color.BLACK);
+
+        addText("QR CODE", 18, Color.BLUE);
+
+        ImageView qrImage = new ImageView(this);
+        qrImage.setAdjustViewBounds(true);
+        qrImage.setPadding(15, 15, 15, 15);
+        layout.addView(qrImage);
+
+        try {
+            String memberId = String.valueOf(data.get("memberId"));
+
+            BitMatrix matrix = new MultiFormatWriter().encode(
+                    memberId,
+                    BarcodeFormat.QR_CODE,
+                    350,
+                    350
+            );
+
+            Bitmap bitmap = Bitmap.createBitmap(
+                    350, 350, Bitmap.Config.RGB_565);
+
+            for (int x = 0; x < 350; x++) {
+                for (int y = 0; y < 350; y++) {
+                    bitmap.setPixel(x, y,
+                            matrix.get(x, y)
+                                    ? Color.BLACK : Color.WHITE);
+                }
+            }
+
+            qrImage.setImageBitmap(bitmap);
+
+        } catch (Exception error) {
+            addText("QR Code Error: " + error.getMessage(),
+                    14, Color.RED);
+        }
+
+        Button back = new Button(this);
+        back.setText("Back to Profile");
+        layout.addView(back);
+
+        back.setOnClickListener(v -> showMemberProfile(data));
+    }
+
+    private String valueOf(Object value) {
+        if (value == null || String.valueOf(value).trim().isEmpty()) {
+            return "Not Updated";
+        }
+        return String.valueOf(value);
+    }
+
+    private String formatDate(Object value) {
+        if (value instanceof Timestamp) {
+            Date date = ((Timestamp) value).toDate();
+            SimpleDateFormat format =
+                    new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault());
+            return format.format(date);
+        }
+        return "Not Available";
     }
 
     private void showAdminLogin() {
@@ -409,8 +454,7 @@ public class MainActivity extends Activity {
             String p = password.getText().toString();
 
             if (e.isEmpty() || p.isEmpty()) {
-                Toast.makeText(this,
-                        "Email आणि Password भरा",
+                Toast.makeText(this, "Email आणि Password भरा",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -418,15 +462,14 @@ public class MainActivity extends Activity {
             login.setEnabled(false);
 
             auth.signInWithEmailAndPassword(e, p)
-                .addOnCompleteListener(this, task -> {
+                    .addOnCompleteListener(this, task -> {
 
-                    if (task.isSuccessful()
-                            && auth.getCurrentUser() != null) {
+                if (task.isSuccessful()
+                        && auth.getCurrentUser() != null) {
 
-                        String uid = auth.getCurrentUser().getUid();
+                    String uid = auth.getCurrentUser().getUid();
 
-                        db.collection("Admins")
-                            .document(uid)
+                    db.collection("Admins").document(uid)
                             .get()
                             .addOnSuccessListener(document -> {
 
@@ -438,39 +481,31 @@ public class MainActivity extends Activity {
                                     Toast.makeText(this,
                                             "Super Admin Login Successful",
                                             Toast.LENGTH_LONG).show();
-
                                     showAdminHome();
 
                                 } else {
                                     auth.signOut();
-
                                     Toast.makeText(this,
                                             "Access Denied: Super Admin Only",
                                             Toast.LENGTH_LONG).show();
-
                                     showAdminLogin();
                                 }
                             })
                             .addOnFailureListener(error -> {
-
                                 auth.signOut();
-
                                 Toast.makeText(this,
                                         "Role Verification Failed: "
-                                        + error.getMessage(),
+                                                + error.getMessage(),
                                         Toast.LENGTH_LONG).show();
-
                                 showAdminLogin();
                             });
 
-                    } else {
-                        login.setEnabled(true);
-
-                        Toast.makeText(this,
-                                "Login Failed",
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+                } else {
+                    login.setEnabled(true);
+                    Toast.makeText(this, "Login Failed",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
         });
     }
 
@@ -484,7 +519,6 @@ public class MainActivity extends Activity {
         Button members = new Button(this);
         members.setText("Members Management");
         layout.addView(members);
-
         members.setOnClickListener(v -> showMembers());
 
         Button logout = new Button(this);
@@ -509,139 +543,202 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> showAdminHome());
 
         db.collection("Members")
-            .get()
-            .addOnSuccessListener(result -> {
+                .get()
+                .addOnSuccessListener(result -> {
 
-                if (result.isEmpty()) {
-                    addText("No Members Found", 18, Color.RED);
-                    return;
+            if (result.isEmpty()) {
+                addText("No Members Found", 18, Color.RED);
+                return;
+            }
+
+            addText("Total Members: " + result.size(),
+                    18, Color.GREEN);
+
+            for (DocumentSnapshot document : result.getDocuments()) {
+
+                addText("--------------------", 14, Color.GRAY);
+
+                addText("Name: " + document.getString("name"),
+                        18, Color.BLACK);
+
+                addText("Mobile: " + document.getString("phone"),
+                        16, Color.BLACK);
+
+                addText("Email: " + document.getString("email"),
+                        16, Color.BLACK);
+
+                String status = document.getString("status");
+                String memberDocId = document.getId();
+
+                addText("Status: " + status, 18, Color.BLUE);
+
+                if ("approved".equals(status)) {
+
+                    addText("Member ID: "
+                            + document.getString("memberId"),
+                            18, Color.GREEN);
+
+                    addText("Approval Date: "
+                            + formatDate(document.get("approvedAt")),
+                            16, Color.BLACK);
+
+                    EditText designation = new EditText(this);
+                    designation.setHint("Update Designation / पद");
+                    designation.setText(
+                            valueOf(document.get("designation"))
+                                    .equals("Not Updated")
+                                    ? "" : valueOf(document.get("designation")));
+                    layout.addView(designation);
+
+                    EditText district = new EditText(this);
+                    district.setHint("Update District / जिल्हा");
+                    district.setText(
+                            valueOf(document.get("district"))
+                                    .equals("Not Updated")
+                                    ? "" : valueOf(document.get("district")));
+                    layout.addView(district);
+
+                    Button update = new Button(this);
+                    update.setText("Update पद आणि जिल्हा");
+                    layout.addView(update);
+
+                    update.setOnClickListener(v -> {
+
+                        String d = designation.getText().toString().trim();
+                        String dist = district.getText().toString().trim();
+
+                        if (d.isEmpty() || dist.isEmpty()) {
+                            Toast.makeText(this,
+                                    "पद आणि जिल्हा दोन्ही भरा",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        update.setEnabled(false);
+
+                        Map<String, Object> changes = new HashMap<>();
+                        changes.put("designation", d);
+                        changes.put("district", dist);
+
+                        db.collection("Members")
+                                .document(memberDocId)
+                                .update(changes)
+                                .addOnSuccessListener(unused -> {
+                                    Toast.makeText(this,
+                                            "पद आणि जिल्हा अपडेट झाले",
+                                            Toast.LENGTH_SHORT).show();
+                                    showMembers();
+                                })
+                                .addOnFailureListener(error -> {
+                                    update.setEnabled(true);
+                                    Toast.makeText(this,
+                                            "Update Error: "
+                                                    + error.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                });
+                    });
                 }
 
-                addText("Total Members: " + result.size(),
-                        18, Color.GREEN);
+                if ("pending".equals(status)) {
 
-                for (DocumentSnapshot document : result.getDocuments()) {
+                    EditText designation = new EditText(this);
+                    designation.setHint("Designation / पद");
+                    layout.addView(designation);
 
-                    addText("Name: " + document.getString("name"),
-                            18, Color.BLACK);
+                    EditText district = new EditText(this);
+                    district.setHint("District / जिल्हा");
+                    layout.addView(district);
 
-                    addText("Mobile: " + document.getString("phone"),
-                            16, Color.BLACK);
+                    Button approve = new Button(this);
+                    approve.setText("Approve Member");
+                    layout.addView(approve);
 
-                    addText("Email: " + document.getString("email"),
-                            16, Color.BLACK);
+                    approve.setOnClickListener(v -> {
 
-                    String status = document.getString("status");
-                    String memberDocId = document.getId();
+                        String d = designation.getText().toString().trim();
+                        String dist = district.getText().toString().trim();
 
-                    addText("Status: " + status,
-                            18, Color.BLUE);
+                        if (d.isEmpty() || dist.isEmpty()) {
+                            Toast.makeText(this,
+                                    "मंजुरीपूर्वी पद आणि जिल्हा भरा",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
 
-                    if ("approved".equals(status)) {
-                        addText("Member ID: "
-                                + document.getString("memberId"),
-                                18, Color.GREEN);
+                        approve.setEnabled(false);
 
-                        addText("Approval Date: "
-                                + document.getTimestamp("approvedAt"),
-                                16, Color.BLACK);
-                    }
+                        DocumentReference counterRef =
+                                db.collection("Counters").document("memberId");
 
-                    if ("pending".equals(status)) {
+                        DocumentReference memberRef =
+                                db.collection("Members").document(memberDocId);
 
-                        Button approve = new Button(this);
-                        approve.setText("Approve Member");
-                        layout.addView(approve);
+                        db.runTransaction(transaction -> {
 
-                        approve.setOnClickListener(v -> {
-                            approve.setEnabled(false);
+                            DocumentSnapshot counter =
+                                    transaction.get(counterRef);
 
-                            DocumentReference counterRef =
-                                    db.collection("Counters")
-                                    .document("memberId");
+                            DocumentSnapshot member =
+                                    transaction.get(memberRef);
 
-                            DocumentReference memberRef =
-                                    db.collection("Members")
-                                    .document(memberDocId);
+                            if (!counter.exists()) {
+                                throw new IllegalStateException(
+                                        "Counter document not found");
+                            }
 
-                            db.runTransaction(transaction -> {
+                            if (!member.exists()
+                                    || !"pending".equals(
+                                    member.getString("status"))) {
+                                throw new IllegalStateException(
+                                        "Member is not pending");
+                            }
 
-                                DocumentSnapshot counter =
-                                        transaction.get(counterRef);
+                            Long lastNumber = counter.getLong("lastNumber");
 
-                                DocumentSnapshot member =
-                                        transaction.get(memberRef);
+                            if (lastNumber == null) {
+                                throw new IllegalStateException(
+                                        "Counter number missing");
+                            }
 
-                                if (!counter.exists()) {
-                                    throw new IllegalStateException(
-                                            "Counter document not found");
-                                }
+                            long nextNumber = lastNumber + 1;
 
-                                if (!member.exists()
-                                        || !"pending".equals(
-                                        member.getString("status"))) {
-                                    throw new IllegalStateException(
-                                            "Member is not pending");
-                                }
+                            String newMemberId = String.format(
+                                    Locale.US, "IHRAO-MH-%04d", nextNumber);
 
-                                Long lastNumber =
-                                        counter.getLong("lastNumber");
+                            transaction.update(counterRef,
+                                    "lastNumber", nextNumber);
 
-                                if (lastNumber == null) {
-                                    throw new IllegalStateException(
-                                            "Counter number missing");
-                                }
+                            transaction.update(memberRef,
+                                    "status", "approved",
+                                    "memberId", newMemberId,
+                                    "approvedAt", FieldValue.serverTimestamp(),
+                                    "designation", d,
+                                    "district", dist);
 
-                                long nextNumber = lastNumber + 1;
+                            return newMemberId;
 
-                                String newMemberId =
-                                        String.format(
-                                        Locale.US,
-                                        "IHRAO-MH-%04d",
-                                        nextNumber);
+                        }).addOnSuccessListener(newMemberId -> {
+                            Toast.makeText(this,
+                                    "Approved! Member ID: " + newMemberId,
+                                    Toast.LENGTH_LONG).show();
+                            showMembers();
 
-                                transaction.update(
-                                        counterRef,
-                                        "lastNumber",
-                                        nextNumber);
-
-                                transaction.update(
-                                        memberRef,
-                                        "status", "approved",
-                                        "memberId", newMemberId,
-                                        "approvedAt",
-                                        FieldValue.serverTimestamp());
-
-                                return newMemberId;
-
-                            }).addOnSuccessListener(newMemberId -> {
-
-                                Toast.makeText(this,
-                                        "Approved! Member ID: "
-                                        + newMemberId,
-                                        Toast.LENGTH_LONG).show();
-
-                                showMembers();
-
-                            }).addOnFailureListener(error -> {
-
-                                approve.setEnabled(true);
-
-                                Toast.makeText(this,
-                                        "Approval Error: "
-                                        + error.getMessage(),
-                                        Toast.LENGTH_LONG).show();
-                            });
+                        }).addOnFailureListener(error -> {
+                            approve.setEnabled(true);
+                            Toast.makeText(this,
+                                    "Approval Error: " + error.getMessage(),
+                                    Toast.LENGTH_LONG).show();
                         });
+                    });
 
-                        Button reject = new Button(this);
-                        reject.setText("Reject Member");
-                        layout.addView(reject);
+                    Button reject = new Button(this);
+                    reject.setText("Reject Member");
+                    layout.addView(reject);
 
-                        reject.setOnClickListener(v -> {
-                            reject.setEnabled(false);
+                    reject.setOnClickListener(v -> {
+                        reject.setEnabled(false);
 
-                            db.collection("Members")
+                        db.collection("Members")
                                 .document(memberDocId)
                                 .update("status", "rejected")
                                 .addOnSuccessListener(unused -> {
@@ -656,16 +753,10 @@ public class MainActivity extends Activity {
                                             "Error: " + error.getMessage(),
                                             Toast.LENGTH_LONG).show();
                                 });
-                        });
-                    }
-
-                    addText("--------------------",
-                            14, Color.GRAY);
+                    });
                 }
-            })
-            .addOnFailureListener(error -> {
-                addText("Error: " + error.getMessage(),
-                        14, Color.RED);
-            });
+            }
+        }).addOnFailureListener(error ->
+                addText("Error: " + error.getMessage(), 14, Color.RED));
     }
 }
