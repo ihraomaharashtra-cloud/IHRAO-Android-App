@@ -168,7 +168,13 @@ if (task.isSuccessful()) {
         layout.removeAllViews();
         addText("IHRAO Admin Dashboard",26,Color.BLUE);
         addText("Admin Login Successful",18,Color.GREEN);
+Button members = new Button(this);
+members.setText("Members Management");
+layout.addView(members);
 
+members.setOnClickListener(v -> {
+    showMembers();
+});
         Button logout = new Button(this);
         logout.setText("Logout");
         layout.addView(logout);
