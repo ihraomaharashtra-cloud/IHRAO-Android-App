@@ -173,7 +173,7 @@ Toast.makeText(this, "Register Button Clicked", Toast.LENGTH_LONG).show();
             }
 
             register.setEnabled(false);
-
+Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show();
             auth.createUserWithEmailAndPassword(em, pw)
                 .addOnCompleteListener(this, task -> {
 
