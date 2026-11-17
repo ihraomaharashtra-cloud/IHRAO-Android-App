@@ -10,7 +10,7 @@ import android.widget.Button;
 
 public class MainActivity extends Activity {
 
-    LinearLayout layout;
+    private LinearLayout layout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +73,17 @@ public class MainActivity extends Activity {
             message = "Welcome to IHRAO";
         }
 
+        layout.removeAllViews();
+
+        TextView welcome = new TextView(this);
+        welcome.setText(message);
+        welcome.setTextSize(24);
+        welcome.setTextColor(Color.BLUE);
+        welcome.setGravity(Gravity.CENTER);
+
+        layout.addView(welcome);
+    }
+}
         layout.removeAllViews();
 
         TextView welcome = new TextView(this);
