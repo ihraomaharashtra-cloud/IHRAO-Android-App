@@ -97,8 +97,12 @@ public class MainActivity extends Activity {
 
         if (name.equals("Admin Login")) {
             button.setOnClickListener(v -> showAdminLogin());
+
         } else if (name.equals("Member Registration")) {
             button.setOnClickListener(v -> showMemberRegistration());
+
+        } else if (name.equals("Member Login")) {
+            button.setOnClickListener(v -> showMemberLogin());
         }
     }
 
@@ -141,7 +145,6 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> showHomeScreen());
 
         register.setOnClickListener(v -> {
-Toast.makeText(this, "Register Button Clicked", Toast.LENGTH_LONG).show();
             String n = name.getText().toString().trim();
             String ph = phone.getText().toString().trim();
             String em = email.getText().toString().trim();
@@ -151,7 +154,6 @@ Toast.makeText(this, "Register Button Clicked", Toast.LENGTH_LONG).show();
             if (n.isEmpty() || ph.isEmpty()
                     || em.isEmpty() || ad.isEmpty()
                     || pw.isEmpty()) {
-
                 Toast.makeText(this,
                         "Please fill all details",
                         Toast.LENGTH_SHORT).show();
@@ -173,15 +175,14 @@ Toast.makeText(this, "Register Button Clicked", Toast.LENGTH_LONG).show();
             }
 
             register.setEnabled(false);
-Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show();
+
             auth.createUserWithEmailAndPassword(em, pw)
                 .addOnCompleteListener(this, task -> {
 
                     if (task.isSuccessful()
                             && auth.getCurrentUser() != null) {
 
-                        String uid =
-                                auth.getCurrentUser().getUid();
+                        String uid = auth.getCurrentUser().getUid();
 
                         Map<String, Object> member =
                                 new HashMap<>();
@@ -198,7 +199,6 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
                             .document(uid)
                             .set(member)
                             .addOnSuccessListener(result -> {
-
                                 auth.signOut();
 
                                 Toast.makeText(this,
@@ -208,7 +208,6 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
                                 showHomeScreen();
                             })
                             .addOnFailureListener(error -> {
-
                                 auth.signOut();
 
                                 Toast.makeText(this,
@@ -220,7 +219,6 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
                             });
 
                     } else {
-
                         register.setEnabled(true);
 
                         String message =
@@ -233,6 +231,121 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
                                 Toast.LENGTH_LONG).show();
                     }
                 });
+        });
+    }
+
+    private void showMemberLogin() {
+        layout.removeAllViews();
+
+        addText("IHRAO Member Login", 26, Color.BLUE);
+
+        EditText email = new EditText(this);
+        email.setHint("Registered Email");
+        email.setInputType(33);
+        layout.addView(email);
+
+        EditText password = new EditText(this);
+        password.setHint("Password");
+        password.setInputType(129);
+        layout.addView(password);
+
+        Button login = new Button(this);
+        login.setText("Member Login");
+        layout.addView(login);
+
+        Button back = new Button(this);
+        back.setText("Back");
+        layout.addView(back);
+
+        back.setOnClickListener(v -> showHomeScreen());
+
+        login.setOnClickListener(v -> {
+            String e = email.getText().toString().trim();
+            String p = password.getText().toString();
+
+            if (e.isEmpty() || p.isEmpty()) {
+                Toast.makeText(this,
+                        "Email आणि Password भरा",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            login.setEnabled(false);
+
+            auth.signInWithEmailAndPassword(e, p)
+                .addOnCompleteListener(this, task -> {
+
+                    if (task.isSuccessful()
+                            && auth.getCurrentUser() != null) {
+
+                        String uid = auth.getCurrentUser().getUid();
+
+                        db.collection("Members")
+                            .document(uid)
+                            .get()
+                            .addOnSuccessListener(document -> {
+
+                                if (document.exists()) {
+                                    showMemberProfile(document.getData());
+                                } else {
+                                    auth.signOut();
+
+                                    Toast.makeText(this,
+                                            "Member Record Not Found",
+                                            Toast.LENGTH_LONG).show();
+
+                                    showHomeScreen();
+                                }
+                            })
+                            .addOnFailureListener(error -> {
+                                auth.signOut();
+
+                                Toast.makeText(this,
+                                        "Profile Error: "
+                                        + error.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+
+                                showHomeScreen();
+                            });
+
+                    } else {
+                        login.setEnabled(true);
+
+                        Toast.makeText(this,
+                                "Member Login Failed",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+        });
+    }
+
+    private void showMemberProfile(Map<String, Object> data) {
+        layout.removeAllViews();
+
+        addText("IHRAO Member Profile", 26, Color.BLUE);
+
+        addText("Name: " + data.get("name"),
+                18, Color.BLACK);
+
+        addText("Mobile: " + data.get("phone"),
+                18, Color.BLACK);
+
+        addText("Email: " + data.get("email"),
+                18, Color.BLACK);
+
+        addText("Address: " + data.get("address"),
+                18, Color.BLACK);
+
+        addText("Status: " + data.get("status"),
+                18, Color.GREEN);
+
+        Button logout = new Button(this);
+        logout.setText("Logout");
+        layout.addView(logout);
+
+        logout.setOnClickListener(v -> {
+            auth.signOut();
+            showHomeScreen();
         });
     }
 
@@ -262,7 +375,6 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
         back.setOnClickListener(v -> showHomeScreen());
 
         login.setOnClickListener(v -> {
-
             String e = email.getText().toString().trim();
             String p = password.getText().toString();
 
@@ -281,8 +393,7 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
                     if (task.isSuccessful()
                             && auth.getCurrentUser() != null) {
 
-                        String uid =
-                                auth.getCurrentUser().getUid();
+                        String uid = auth.getCurrentUser().getUid();
 
                         db.collection("Admins")
                             .document(uid)
@@ -290,8 +401,8 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
                             .addOnSuccessListener(document -> {
 
                                 if (document.exists()
-                                    && SUPER_ADMIN_EMAIL.equalsIgnoreCase(e)
-                                    && "super_admin".equals(
+                                        && SUPER_ADMIN_EMAIL.equalsIgnoreCase(e)
+                                        && "super_admin".equals(
                                         document.getString("role"))) {
 
                                     Toast.makeText(this,
@@ -302,23 +413,28 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
 
                                 } else {
                                     auth.signOut();
+
                                     Toast.makeText(this,
                                             "Access Denied: Super Admin Only",
                                             Toast.LENGTH_LONG).show();
+
                                     showAdminLogin();
                                 }
                             })
                             .addOnFailureListener(error -> {
                                 auth.signOut();
+
                                 Toast.makeText(this,
                                         "Role Verification Failed: "
                                         + error.getMessage(),
                                         Toast.LENGTH_LONG).show();
+
                                 showAdminLogin();
                             });
 
                     } else {
                         login.setEnabled(true);
+
                         Toast.makeText(this,
                                 "Login Failed",
                                 Toast.LENGTH_LONG).show();
@@ -337,6 +453,7 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
         Button members = new Button(this);
         members.setText("Members Management");
         layout.addView(members);
+
         members.setOnClickListener(v -> showMembers());
 
         Button logout = new Button(this);
@@ -358,6 +475,7 @@ Toast.makeText(this, "Firebase Registration Starting", Toast.LENGTH_LONG).show()
         Button back = new Button(this);
         back.setText("Back to Dashboard");
         layout.addView(back);
+
         back.setOnClickListener(v -> showAdminHome());
 
         db.collection("Members")
