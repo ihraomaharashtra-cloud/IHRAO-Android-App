@@ -1,1 +1,1 @@
-run: gradle assembleDebug
+run: gradle assembleDebug -Pandroid.useAndroidX=true -Pandroid.enableJetifier=true
