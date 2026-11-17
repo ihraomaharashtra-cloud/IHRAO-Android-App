@@ -22,7 +22,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
+      - name: Get SHA-1
+        run: gradle :app:signingReport
       - name: Build APK
         run: gradle assembleDebug
 
