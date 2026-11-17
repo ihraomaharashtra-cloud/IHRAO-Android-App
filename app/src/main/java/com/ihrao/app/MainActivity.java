@@ -10,6 +10,7 @@ import android.widget.*;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -145,6 +146,7 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> showHomeScreen());
 
         register.setOnClickListener(v -> {
+
             String n = name.getText().toString().trim();
             String ph = phone.getText().toString().trim();
             String em = email.getText().toString().trim();
@@ -154,6 +156,7 @@ public class MainActivity extends Activity {
             if (n.isEmpty() || ph.isEmpty()
                     || em.isEmpty() || ad.isEmpty()
                     || pw.isEmpty()) {
+
                 Toast.makeText(this,
                         "Please fill all details",
                         Toast.LENGTH_SHORT).show();
@@ -199,6 +202,7 @@ public class MainActivity extends Activity {
                             .document(uid)
                             .set(member)
                             .addOnSuccessListener(result -> {
+
                                 auth.signOut();
 
                                 Toast.makeText(this,
@@ -208,6 +212,7 @@ public class MainActivity extends Activity {
                                 showHomeScreen();
                             })
                             .addOnFailureListener(error -> {
+
                                 auth.signOut();
 
                                 Toast.makeText(this,
@@ -219,6 +224,7 @@ public class MainActivity extends Activity {
                             });
 
                     } else {
+
                         register.setEnabled(true);
 
                         String message =
@@ -260,6 +266,7 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> showHomeScreen());
 
         login.setOnClickListener(v -> {
+
             String e = email.getText().toString().trim();
             String p = password.getText().toString();
 
@@ -298,6 +305,7 @@ public class MainActivity extends Activity {
                                 }
                             })
                             .addOnFailureListener(error -> {
+
                                 auth.signOut();
 
                                 Toast.makeText(this,
@@ -375,6 +383,7 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> showHomeScreen());
 
         login.setOnClickListener(v -> {
+
             String e = email.getText().toString().trim();
             String p = password.getText().toString();
 
@@ -422,6 +431,7 @@ public class MainActivity extends Activity {
                                 }
                             })
                             .addOnFailureListener(error -> {
+
                                 auth.signOut();
 
                                 Toast.makeText(this,
@@ -466,110 +476,15 @@ public class MainActivity extends Activity {
         });
     }
 
-    
-private void showMembers() {
-    layout.removeAllViews();
+    private void showMembers() {
+        layout.removeAllViews();
 
-    addText("Members Management", 24, Color.BLUE);
-    addText("Loading Members...", 16, Color.BLACK);
+        addText("Members Management", 24, Color.BLUE);
+        addText("Loading Members...", 16, Color.BLACK);
 
-    Button back = new Button(this);
-    back.setText("Back to Dashboard");
-    layout.addView(back);
-    back.setOnClickListener(v -> showAdminHome());
-
-    db.collection("Members")
-        .get()
-        .addOnSuccessListener(result -> {
-
-            if (result.isEmpty()) {
-                addText("No Members Found", 18, Color.RED);
-                return;
-            }
-
-            addText("Total Members: " + result.size(),
-                    18, Color.GREEN);
-
-            for (com.google.firebase.firestore.DocumentSnapshot document
-                    : result.getDocuments()) {
-
-                addText("Name: " + document.getString("name"),
-                        18, Color.BLACK);
-
-                addText("Mobile: " + document.getString("phone"),
-                        16, Color.BLACK);
-
-                addText("Email: " + document.getString("email"),
-                        16, Color.BLACK);
-
-                String status = document.getString("status");
-
-                addText("Status: " + status,
-                        18, Color.BLUE);
-
-                String memberId = document.getId();
-
-                if ("pending".equals(status)) {
-
-                    Button approve = new Button(this);
-                    approve.setText("Approve Member");
-                    layout.addView(approve);
-
-                    approve.setOnClickListener(v -> {
-                        approve.setEnabled(false);
-
-                        db.collection("Members")
-                            .document(memberId)
-                            .update("status", "approved")
-                            .addOnSuccessListener(unused -> {
-                                Toast.makeText(this,
-                                        "Member Approved",
-                                        Toast.LENGTH_SHORT).show();
-                                showMembers();
-                            })
-                            .addOnFailureListener(error -> {
-                                approve.setEnabled(true);
-                                Toast.makeText(this,
-                                        "Error: " + error.getMessage(),
-                                        Toast.LENGTH_LONG).show();
-                            });
-                    });
-
-                    Button reject = new Button(this);
-                    reject.setText("Reject Member");
-                    layout.addView(reject);
-
-                    reject.setOnClickListener(v -> {
-                        reject.setEnabled(false);
-
-                        db.collection("Members")
-                            .document(memberId)
-                            .update("status", "rejected")
-                            .addOnSuccessListener(unused -> {
-                                Toast.makeText(this,
-                                        "Member Rejected",
-                                        Toast.LENGTH_SHORT).show();
-                                showMembers();
-                            })
-                            .addOnFailureListener(error -> {
-                                reject.setEnabled(true);
-                                Toast.makeText(this,
-                                        "Error: " + error.getMessage(),
-                                        Toast.LENGTH_LONG).show();
-                            });
-                    });
-                }
-
-                addText("--------------------",
-                        14, Color.GRAY);
-            }
-        })
-        .addOnFailureListener(error -> {
-            addText("Error: " + error.getMessage(),
-                    14, Color.RED);
-        });
-}
-
+        Button back = new Button(this);
+        back.setText("Back to Dashboard");
+        layout.addView(back);
         back.setOnClickListener(v -> showAdminHome());
 
         db.collection("Members")
@@ -579,19 +494,84 @@ private void showMembers() {
                 if (result.isEmpty()) {
                     addText("No Members Found",
                             18, Color.RED);
-                } else {
-                    addText("Total Members: " + result.size(),
-                            18, Color.GREEN);
+                    return;
+                }
 
-                    result.forEach(document -> {
-                        addText("Member ID: "
-                                + document.getId(),
-                                16, Color.BLACK);
+                addText("Total Members: " + result.size(),
+                        18, Color.GREEN);
 
-                        addText(String.valueOf(
-                                document.getData()),
-                                14, Color.DKGRAY);
-                    });
+                for (DocumentSnapshot document
+                        : result.getDocuments()) {
+
+                    addText("Name: " + document.getString("name"),
+                            18, Color.BLACK);
+
+                    addText("Mobile: " + document.getString("phone"),
+                            16, Color.BLACK);
+
+                    addText("Email: " + document.getString("email"),
+                            16, Color.BLACK);
+
+                    String status = document.getString("status");
+
+                    addText("Status: " + status,
+                            18, Color.BLUE);
+
+                    String memberId = document.getId();
+
+                    if ("pending".equals(status)) {
+
+                        Button approve = new Button(this);
+                        approve.setText("Approve Member");
+                        layout.addView(approve);
+
+                        approve.setOnClickListener(v -> {
+                            approve.setEnabled(false);
+
+                            db.collection("Members")
+                                .document(memberId)
+                                .update("status", "approved")
+                                .addOnSuccessListener(unused -> {
+                                    Toast.makeText(this,
+                                            "Member Approved",
+                                            Toast.LENGTH_SHORT).show();
+                                    showMembers();
+                                })
+                                .addOnFailureListener(error -> {
+                                    approve.setEnabled(true);
+                                    Toast.makeText(this,
+                                            "Error: " + error.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                });
+                        });
+
+                        Button reject = new Button(this);
+                        reject.setText("Reject Member");
+                        layout.addView(reject);
+
+                        reject.setOnClickListener(v -> {
+                            reject.setEnabled(false);
+
+                            db.collection("Members")
+                                .document(memberId)
+                                .update("status", "rejected")
+                                .addOnSuccessListener(unused -> {
+                                    Toast.makeText(this,
+                                            "Member Rejected",
+                                            Toast.LENGTH_SHORT).show();
+                                    showMembers();
+                                })
+                                .addOnFailureListener(error -> {
+                                    reject.setEnabled(true);
+                                    Toast.makeText(this,
+                                            "Error: " + error.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                });
+                        });
+                    }
+
+                    addText("--------------------",
+                            14, Color.GRAY);
                 }
             })
             .addOnFailureListener(error -> {
