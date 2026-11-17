@@ -97,7 +97,35 @@ private void addMenu(String name) {
 
     if (name.equals("Admin Login")) {
         button.setOnClickListener(v -> showAdminLogin());
+private void showMemberProfile(Map<String, Object> data) {
+    layout.removeAllViews();
 
+    addText("IHRAO Member Profile", 26, Color.BLUE);
+
+    addText("Name: " + data.get("name"),
+            18, Color.BLACK);
+
+    addText("Mobile: " + data.get("phone"),
+            18, Color.BLACK);
+
+    addText("Email: " + data.get("email"),
+            18, Color.BLACK);
+
+    addText("Address: " + data.get("address"),
+            18, Color.BLACK);
+
+    addText("Status: " + data.get("status"),
+            18, Color.GREEN);
+
+    Button logout = new Button(this);
+    logout.setText("Logout");
+    layout.addView(logout);
+
+    logout.setOnClickListener(v -> {
+        auth.signOut();
+        showHomeScreen();
+    });
+}
     } else if (name.equals("Member Registration")) {
         button.setOnClickListener(v -> showMemberRegistration());
 
