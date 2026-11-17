@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.Button;
+import android.widget.EditText;
 
 public class MainActivity extends Activity {
 
@@ -51,7 +52,6 @@ public class MainActivity extends Activity {
         Button button = new Button(this);
         button.setText(name);
         layout.addView(button);
-
         button.setOnClickListener(v -> {
             selectedLanguage = language;
             showHomeScreen();
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
             addMenu("तक्रार नोंदणी");
             addMenu("नियुक्तीपत्र");
             addMenu("पदाधिकारी यादी");
-            addMenu("संपर्क");
+            addMenu("Admin Login");
         } else if (selectedLanguage.equals("hi")) {
             addText("IHRAO मुख्य पृष्ठ", 28, Color.BLUE);
             addMenu("सदस्य पंजीकरण");
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
             addMenu("शिकायत पंजीकरण");
             addMenu("नियुक्ति पत्र");
             addMenu("पदाधिकारी सूची");
-            addMenu("संपर्क");
+            addMenu("Admin Login");
         } else {
             addText("IHRAO Home Screen", 28, Color.BLUE);
             addMenu("Member Registration");
@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
             addMenu("Complaint Registration");
             addMenu("Appointment Letter");
             addMenu("Office Bearers");
-            addMenu("Contact");
+            addMenu("Admin Login");
         }
     }
 
@@ -95,5 +95,34 @@ public class MainActivity extends Activity {
         Button button = new Button(this);
         button.setText(name);
         layout.addView(button);
+
+        if (name.equals("Admin Login")) {
+            button.setOnClickListener(v -> showAdminLogin());
+        }
+    }
+
+    private void showAdminLogin() {
+        layout.removeAllViews();
+
+        addText("IHRAO Admin Login", 28, Color.BLUE);
+
+        EditText email = new EditText(this);
+        email.setHint("Admin Email");
+        email.setInputType(33);
+        layout.addView(email);
+
+        EditText password = new EditText(this);
+        password.setHint("Password");
+        password.setInputType(129);
+        layout.addView(password);
+
+        Button login = new Button(this);
+        login.setText("Login");
+        layout.addView(login);
+
+        login.setOnClickListener(v ->
+            addText("Firebase Login जोडण्याचे पुढील काम बाकी आहे.", 16, Color.RED)
+        );
     }
 }
+
