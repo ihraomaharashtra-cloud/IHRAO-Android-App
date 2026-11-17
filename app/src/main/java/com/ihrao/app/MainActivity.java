@@ -125,6 +125,7 @@ public class MainActivity extends Activity {
                             ? task.getException().getMessage()
                             : "Unknown error"),
                             Toast.LENGTH_LONG).show();
+                        addText("TEST MEMBERS BUTTON", 20, Color.RED);
                     }
                 });
         });
