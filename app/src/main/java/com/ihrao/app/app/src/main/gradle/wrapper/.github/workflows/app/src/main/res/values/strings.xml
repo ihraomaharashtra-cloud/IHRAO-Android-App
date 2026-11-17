@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IHRAO</string>
+    <string name="organization_name">International Human Rights Ambassadors Organisation</string>
+    <string name="welcome_message">Welcome to IHRAO</string>
+</resources>
