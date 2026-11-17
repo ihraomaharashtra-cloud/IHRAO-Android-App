@@ -10,7 +10,7 @@ import android.widget.Button;
 
 public class MainActivity extends Activity {
 
-    private LinearLayout layout;
+    LinearLayout layout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,20 +81,6 @@ public class MainActivity extends Activity {
         welcome.setTextColor(Color.BLUE);
         welcome.setGravity(Gravity.CENTER);
 
-        layout.addView(welcome);
-    }
-}
-        layout.removeAllViews();
-
-        TextView welcome = new TextView(this);
-        welcome.setText(message);
-        welcome.setTextSize(24);
-        welcome.setTextColor(Color.BLUE);
-        welcome.setGravity(Gravity.CENTER);
-
-        layout.addView(welcome);
-    }
-}
         layout.addView(welcome);
     }
 }
