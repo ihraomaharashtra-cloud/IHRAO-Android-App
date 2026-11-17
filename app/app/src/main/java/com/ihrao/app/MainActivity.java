@@ -1,38 +1,147 @@
+
 package com.ihrao.app;
 
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
-import android.widget.TextView;
-import android.widget.LinearLayout;
+import android.widget.*;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends Activity {
+
+    LinearLayout layout;
+    String selectedLanguage = "mr";
+    FirebaseAuth auth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        auth = FirebaseAuth.getInstance();
+        showLanguageScreen();
+    }
 
-        LinearLayout layout = new LinearLayout(this);
+    private void showLanguageScreen() {
+        layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
+        layout.setPadding(25,25,25,25);
         layout.setBackgroundColor(Color.WHITE);
 
-        TextView title = new TextView(this);
-        title.setText("IHRAO");
-        title.setTextSize(32);
-        title.setTextColor(Color.BLUE);
-        title.setGravity(Gravity.CENTER);
+        addText("IHRAO",36,Color.BLUE);
+        addText("International Human Rights\nAmbassadors Organisation",18,Color.BLACK);
+        addText("भाषा निवडा / Select Language",22,Color.BLACK);
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("International Human Rights Ambassadors Organisation");
-        subtitle.setTextSize(16);
-        subtitle.setTextColor(Color.BLACK);
-        subtitle.setGravity(Gravity.CENTER);
-
-        layout.addView(title);
-        layout.addView(subtitle);
+        addButton("मराठी","mr");
+        addButton("हिंदी","hi");
+        addButton("English","en");
 
         setContentView(layout);
+    }
+
+    private void addText(String value,int size,int color) {
+        TextView text = new TextView(this);
+        text.setText(value);
+        text.setTextSize(size);
+        text.setTextColor(color);
+        text.setGravity(Gravity.CENTER);
+        layout.addView(text);
+    }
+
+    private void addButton(String name,String language) {
+        Button button = new Button(this);
+        button.setText(name);
+        layout.addView(button);
+        button.setOnClickListener(v -> {
+            selectedLanguage = language;
+            showHomeScreen();
+        });
+    }
+
+    private void showHomeScreen() {
+        layout.removeAllViews();
+        addText("IHRAO Home",28,Color.BLUE);
+        addMenu("Member Registration");
+        addMenu("Member Login");
+        addMenu("Digital ID Card");
+        addMenu("Complaint Registration");
+        addMenu("Appointment Letter");
+        addMenu("Office Bearers");
+        addMenu("Admin Login");
+    }
+
+    private void addMenu(String name) {
+        Button button = new Button(this);
+        button.setText(name);
+        layout.addView(button);
+
+        if (name.equals("Admin Login")) {
+            button.setOnClickListener(v -> showAdminLogin());
+        }
+    }
+
+    private void showAdminLogin() {
+        layout.removeAllViews();
+        addText("IHRAO Admin Login",28,Color.BLUE);
+
+        EditText email = new EditText(this);
+        email.setHint("Admin Email");
+        email.setInputType(33);
+        layout.addView(email);
+
+        EditText password = new EditText(this);
+        password.setHint("Password");
+        password.setInputType(129);
+        layout.addView(password);
+
+        Button login = new Button(this);
+        login.setText("Login");
+        layout.addView(login);
+
+        login.setOnClickListener(v -> {
+            String e = email.getText().toString().trim();
+            String p = password.getText().toString();
+
+            if (e.isEmpty() || p.isEmpty()) {
+                Toast.makeText(this,"Email आणि Password भरा",Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            login.setEnabled(false);
+
+            auth.signInWithEmailAndPassword(e,p)
+                .addOnCompleteListener(this, task -> {
+                    login.setEnabled(true);
+
+                    if (task.isSuccessful()) {
+                        Toast.makeText(this,
+                            "Login Successful",
+                            Toast.LENGTH_LONG).show();
+                        showAdminHome();
+                    } else {
+                        Toast.makeText(this,
+                            "Login Failed: " +
+                            (task.getException() != null
+                            ? task.getException().getMessage()
+                            : "Unknown error"),
+                            Toast.LENGTH_LONG).show();
+                    }
+                });
+        });
+    }
+
+    private void showAdminHome() {
+        layout.removeAllViews();
+        addText("IHRAO Admin Dashboard",26,Color.BLUE);
+        addText("Admin Login Successful",18,Color.GREEN);
+
+        Button logout = new Button(this);
+        logout.setText("Logout");
+        layout.addView(logout);
+
+        logout.setOnClickListener(v -> {
+            auth.signOut();
+            showLanguageScreen();
+        });
     }
 }
