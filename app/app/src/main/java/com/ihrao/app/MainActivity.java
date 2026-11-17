@@ -182,6 +182,59 @@ members.setOnClickListener(v -> {
         logout.setOnClickListener(v -> {
             auth.signOut();
             showLanguageScreen();
+            private void showMembers() {
+    layout.removeAllViews();
+
+    addText("Members Management", 24, Color.BLUE);
+
+    Button back = new Button(this);
+    back.setText("Back to Dashboard");
+    layout.addView(back);
+
+    back.setOnClickListener(v -> showAdminHome());
+
+    addText("Loading Members...", 16, Color.BLACK);
+
+    db.collection("Members").get()
+        .addOnSuccessListener(result -> {
+            layout.removeAllViews();
+
+            addText("Members List", 24, Color.BLUE);
+
+            Button backButton = new Button(this);
+            backButton.setText("Back to Dashboard");
+            layout.addView(backButton);
+
+            backButton.setOnClickListener(
+                v -> showAdminHome()
+            );
+
+            if (result.isEmpty()) {
+                addText("No Members Found", 18, Color.RED);
+            } else {
+                result.forEach(document -> {
+                    addText(
+                        "Member ID: " + document.getId(),
+                        16,
+                        Color.BLACK
+                    );
+
+                    addText(
+                        String.valueOf(document.getData()),
+                        14,
+                        Color.DKGRAY
+                    );
+                });
+            }
+        })
+        .addOnFailureListener(error -> {
+            addText(
+                "Error: " + error.getMessage(),
+                14,
+                Color.RED
+            );
+        });
+}
         });
     }
 }
