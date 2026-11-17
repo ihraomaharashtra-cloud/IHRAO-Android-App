@@ -91,6 +91,20 @@ public class MainActivity extends Activity {
     }
 
     private void addMenu(String name) {
+    Button button = new Button(this);
+    button.setText(name);
+    layout.addView(button);
+
+    if (name.equals("Admin Login")) {
+        button.setOnClickListener(v -> showAdminLogin());
+
+    } else if (name.equals("Member Registration")) {
+        button.setOnClickListener(v -> showMemberRegistration());
+
+    } else if (name.equals("Member Login")) {
+        button.setOnClickListener(v -> showMemberLogin());
+    }
+} {
         Button button = new Button(this);
         button.setText(name);
         layout.addView(button);
