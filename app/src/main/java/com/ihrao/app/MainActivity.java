@@ -144,6 +144,7 @@ public class MainActivity extends Activity {
         logout.setOnClickListener(v -> {
             auth.signOut();
             showLanguageScreen();
+            addText("TEST MEMBERS BUTTON", 20, Color.RED);
         });
     }
 }
