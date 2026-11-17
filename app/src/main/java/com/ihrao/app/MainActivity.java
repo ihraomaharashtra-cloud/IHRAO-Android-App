@@ -466,15 +466,109 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void showMembers() {
-        layout.removeAllViews();
+    
+private void showMembers() {
+    layout.removeAllViews();
 
-        addText("Members Management", 24, Color.BLUE);
-        addText("Loading Members...", 16, Color.BLACK);
+    addText("Members Management", 24, Color.BLUE);
+    addText("Loading Members...", 16, Color.BLACK);
 
-        Button back = new Button(this);
-        back.setText("Back to Dashboard");
-        layout.addView(back);
+    Button back = new Button(this);
+    back.setText("Back to Dashboard");
+    layout.addView(back);
+    back.setOnClickListener(v -> showAdminHome());
+
+    db.collection("Members")
+        .get()
+        .addOnSuccessListener(result -> {
+
+            if (result.isEmpty()) {
+                addText("No Members Found", 18, Color.RED);
+                return;
+            }
+
+            addText("Total Members: " + result.size(),
+                    18, Color.GREEN);
+
+            for (com.google.firebase.firestore.DocumentSnapshot document
+                    : result.getDocuments()) {
+
+                addText("Name: " + document.getString("name"),
+                        18, Color.BLACK);
+
+                addText("Mobile: " + document.getString("phone"),
+                        16, Color.BLACK);
+
+                addText("Email: " + document.getString("email"),
+                        16, Color.BLACK);
+
+                String status = document.getString("status");
+
+                addText("Status: " + status,
+                        18, Color.BLUE);
+
+                String memberId = document.getId();
+
+                if ("pending".equals(status)) {
+
+                    Button approve = new Button(this);
+                    approve.setText("Approve Member");
+                    layout.addView(approve);
+
+                    approve.setOnClickListener(v -> {
+                        approve.setEnabled(false);
+
+                        db.collection("Members")
+                            .document(memberId)
+                            .update("status", "approved")
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this,
+                                        "Member Approved",
+                                        Toast.LENGTH_SHORT).show();
+                                showMembers();
+                            })
+                            .addOnFailureListener(error -> {
+                                approve.setEnabled(true);
+                                Toast.makeText(this,
+                                        "Error: " + error.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+                            });
+                    });
+
+                    Button reject = new Button(this);
+                    reject.setText("Reject Member");
+                    layout.addView(reject);
+
+                    reject.setOnClickListener(v -> {
+                        reject.setEnabled(false);
+
+                        db.collection("Members")
+                            .document(memberId)
+                            .update("status", "rejected")
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this,
+                                        "Member Rejected",
+                                        Toast.LENGTH_SHORT).show();
+                                showMembers();
+                            })
+                            .addOnFailureListener(error -> {
+                                reject.setEnabled(true);
+                                Toast.makeText(this,
+                                        "Error: " + error.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+                            });
+                    });
+                }
+
+                addText("--------------------",
+                        14, Color.GRAY);
+            }
+        })
+        .addOnFailureListener(error -> {
+            addText("Error: " + error.getMessage(),
+                    14, Color.RED);
+        });
+}
 
         back.setOnClickListener(v -> showAdminHome());
 
