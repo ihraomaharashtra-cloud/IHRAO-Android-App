@@ -10,7 +10,7 @@ import android.widget.Button;
 
 public class MainActivity extends Activity {
 
-    private LinearLayout layout;
+    LinearLayout layout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
 
         TextView heading = new TextView(this);
         heading.setText("Select Language / भाषा निवडा");
-        heading.setTextSize(20);
+        heading.setTextSize(22);
         heading.setTextColor(Color.BLACK);
         heading.setGravity(Gravity.CENTER);
 
@@ -57,7 +57,6 @@ public class MainActivity extends Activity {
     private void addLanguageButton(String name, String language) {
         Button button = new Button(this);
         button.setText(name);
-        button.setTextSize(18);
         layout.addView(button);
 
         button.setOnClickListener(v -> showWelcome(language));
@@ -74,13 +73,17 @@ public class MainActivity extends Activity {
             message = "Welcome to IHRAO";
         }
 
+        layout.removeAllViews();
+
         TextView welcome = new TextView(this);
         welcome.setText(message);
         welcome.setTextSize(24);
         welcome.setTextColor(Color.BLUE);
         welcome.setGravity(Gravity.CENTER);
 
-        layout.removeAllViews();
+        layout.addView(welcome);
+    }
+}
         layout.addView(welcome);
     }
 }
