@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> showHomeScreen());
 
         register.setOnClickListener(v -> {
-
+Toast.makeText(this, "Register Button Clicked", Toast.LENGTH_LONG).show();
             String n = name.getText().toString().trim();
             String ph = phone.getText().toString().trim();
             String em = email.getText().toString().trim();
