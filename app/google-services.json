@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "611623504084",
+    "firebase_url": "https://ihrao-7e029-default-rtdb.firebaseio.com",
+    "project_id": "ihrao-7e029",
+    "storage_bucket": "ihrao-7e029.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611623504084:android:af75a61feacbc513549341",
+        "android_client_info": {
+          "package_name": "IHRAO.Web"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtGdxkl8LOzwtPtFmlhHj4z2I6AQjV-Ko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611623504084:android:0ff8f3a1b588694a549341",
+        "android_client_info": {
+          "package_name": "com.ihrao.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtGdxkl8LOzwtPtFmlhHj4z2I6AQjV-Ko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
