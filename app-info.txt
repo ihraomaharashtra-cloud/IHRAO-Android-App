@@ -1,0 +1,15 @@
+IHRAO Android Application
+
+Organization:
+International Human Rights Ambassadors Organisation
+
+Package Name:
+com.ihrao.app
+
+Firebase Project:
+ihrao-7e029
+
+Languages:
+Marathi
+Hindi
+English
