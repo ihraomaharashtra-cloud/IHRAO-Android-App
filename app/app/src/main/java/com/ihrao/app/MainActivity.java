@@ -114,11 +114,44 @@ public class MainActivity extends Activity {
                 .addOnCompleteListener(this, task -> {
                     login.setEnabled(true);
 
-                    if (task.isSuccessful()) {
-                        Toast.makeText(this,
-                            "Login Successful",
-                            Toast.LENGTH_LONG).show();
-                        showAdminHome();
+if (task.isSuccessful()) {
+    String uid = auth.getCurrentUser().getUid();
+
+    db.collection("Admins")
+        .document(uid)
+        .get()
+        .addOnSuccessListener(document -> {
+            if (document.exists()
+                && "super_admin".equals(document.getString("role"))
+                && "ihraomaharashtra@gmail.com".equalsIgnoreCase(e)) {
+
+                Toast.makeText(this,
+                    "Super Admin Login Successful",
+                    Toast.LENGTH_LONG).show();
+                showAdminHome();
+
+            } else {
+                auth.signOut();
+                Toast.makeText(this,
+                    "Access Denied: Super Admin Only",
+                    Toast.LENGTH_LONG).show();
+                showLanguageScreen();
+            }
+        })
+        .addOnFailureListener(error -> {
+            auth.signOut();
+            Toast.makeText(this,
+                "Role Verification Failed: " + error.getMessage(),
+                Toast.LENGTH_LONG).show();
+            showLanguageScreen();
+        });
+
+} else {
+    Toast.makeText(this,
+        "Login Failed: " + task.getException().getMessage(),
+        Toast.LENGTH_LONG).show();
+}
+
                     } else {
                         Toast.makeText(this,
                             "Login Failed: " +
