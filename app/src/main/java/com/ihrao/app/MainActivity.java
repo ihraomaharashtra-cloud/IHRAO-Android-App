@@ -142,11 +142,11 @@ public class MainActivity extends Activity {
         logout.setOnClickListener(v -> {
             auth.signOut();
             showLanguageScreen();
+                logout.setOnClickListener(v -> {
+            auth.signOut();
+            showLanguageScreen();
         });
     }
 }
 
-        );
-    }
-}
 
