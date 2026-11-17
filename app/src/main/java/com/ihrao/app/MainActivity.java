@@ -1,3 +1,4 @@
+
 package com.ihrao.app;
 
 import android.app.Activity;
@@ -11,6 +12,7 @@ import android.widget.Button;
 public class MainActivity extends Activity {
 
     LinearLayout layout;
+    String selectedLanguage = "mr";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,65 +24,76 @@ public class MainActivity extends Activity {
         layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
-        layout.setPadding(30, 30, 30, 30);
+        layout.setPadding(25, 25, 25, 25);
         layout.setBackgroundColor(Color.WHITE);
 
-        TextView title = new TextView(this);
-        title.setText("IHRAO");
-        title.setTextSize(36);
-        title.setTextColor(Color.BLUE);
-        title.setGravity(Gravity.CENTER);
+        addText("IHRAO", 36, Color.BLUE);
+        addText("International Human Rights\nAmbassadors Organisation", 18, Color.BLACK);
+        addText("Select Language / भाषा निवडा", 22, Color.BLACK);
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("International Human Rights\nAmbassadors Organisation");
-        subtitle.setTextSize(18);
-        subtitle.setTextColor(Color.BLACK);
-        subtitle.setGravity(Gravity.CENTER);
-
-        TextView heading = new TextView(this);
-        heading.setText("Select Language / भाषा निवडा");
-        heading.setTextSize(22);
-        heading.setTextColor(Color.BLACK);
-        heading.setGravity(Gravity.CENTER);
-
-        layout.addView(title);
-        layout.addView(subtitle);
-        layout.addView(heading);
-
-        addLanguageButton("मराठी", "mr");
-        addLanguageButton("हिंदी", "hi");
-        addLanguageButton("English", "en");
+        addButton("मराठी", "mr");
+        addButton("हिंदी", "hi");
+        addButton("English", "en");
 
         setContentView(layout);
     }
 
-    private void addLanguageButton(String name, String language) {
+    private void addText(String value, int size, int color) {
+        TextView text = new TextView(this);
+        text.setText(value);
+        text.setTextSize(size);
+        text.setTextColor(color);
+        text.setGravity(Gravity.CENTER);
+        layout.addView(text);
+    }
+
+    private void addButton(String name, String language) {
         Button button = new Button(this);
         button.setText(name);
         layout.addView(button);
 
-        button.setOnClickListener(v -> showWelcome(language));
+        button.setOnClickListener(v -> {
+            selectedLanguage = language;
+            showHomeScreen();
+        });
     }
 
-    private void showWelcome(String language) {
-        String message;
-
-        if (language.equals("mr")) {
-            message = "IHRAO मध्ये आपले स्वागत आहे";
-        } else if (language.equals("hi")) {
-            message = "IHRAO में आपका स्वागत है";
-        } else {
-            message = "Welcome to IHRAO";
-        }
-
+    private void showHomeScreen() {
         layout.removeAllViews();
 
-        TextView welcome = new TextView(this);
-        welcome.setText(message);
-        welcome.setTextSize(24);
-        welcome.setTextColor(Color.BLUE);
-        welcome.setGravity(Gravity.CENTER);
+        if (selectedLanguage.equals("mr")) {
+            addText("IHRAO मुख्य पृष्ठ", 28, Color.BLUE);
+            addMenu("सदस्य नोंदणी");
+            addMenu("सदस्य लॉगिन");
+            addMenu("डिजिटल ओळखपत्र");
+            addMenu("तक्रार नोंदणी");
+            addMenu("नियुक्तीपत्र");
+            addMenu("पदाधिकारी यादी");
+            addMenu("संपर्क");
+        } else if (selectedLanguage.equals("hi")) {
+            addText("IHRAO मुख्य पृष्ठ", 28, Color.BLUE);
+            addMenu("सदस्य पंजीकरण");
+            addMenu("सदस्य लॉगिन");
+            addMenu("डिजिटल पहचान पत्र");
+            addMenu("शिकायत पंजीकरण");
+            addMenu("नियुक्ति पत्र");
+            addMenu("पदाधिकारी सूची");
+            addMenu("संपर्क");
+        } else {
+            addText("IHRAO Home Screen", 28, Color.BLUE);
+            addMenu("Member Registration");
+            addMenu("Member Login");
+            addMenu("Digital ID Card");
+            addMenu("Complaint Registration");
+            addMenu("Appointment Letter");
+            addMenu("Office Bearers");
+            addMenu("Contact");
+        }
+    }
 
-        layout.addView(welcome);
+    private void addMenu(String name) {
+        Button button = new Button(this);
+        button.setText(name);
+        layout.addView(button);
     }
 }
