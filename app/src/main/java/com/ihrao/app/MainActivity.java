@@ -9,6 +9,10 @@ import android.widget.*;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FieldValue;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
@@ -93,7 +97,143 @@ public class MainActivity extends Activity {
 
         if (name.equals("Admin Login")) {
             button.setOnClickListener(v -> showAdminLogin());
+        } else if (name.equals("Member Registration")) {
+            button.setOnClickListener(v -> showMemberRegistration());
         }
+    }
+
+    private void showMemberRegistration() {
+        layout.removeAllViews();
+
+        addText("Member Registration", 26, Color.BLUE);
+
+        EditText name = new EditText(this);
+        name.setHint("Full Name");
+        layout.addView(name);
+
+        EditText phone = new EditText(this);
+        phone.setHint("Mobile Number");
+        phone.setInputType(3);
+        layout.addView(phone);
+
+        EditText email = new EditText(this);
+        email.setHint("Email Address");
+        email.setInputType(33);
+        layout.addView(email);
+
+        EditText address = new EditText(this);
+        address.setHint("Full Address");
+        layout.addView(address);
+
+        EditText password = new EditText(this);
+        password.setHint("Create Password");
+        password.setInputType(129);
+        layout.addView(password);
+
+        Button register = new Button(this);
+        register.setText("Register");
+        layout.addView(register);
+
+        Button back = new Button(this);
+        back.setText("Back");
+        layout.addView(back);
+
+        back.setOnClickListener(v -> showHomeScreen());
+
+        register.setOnClickListener(v -> {
+
+            String n = name.getText().toString().trim();
+            String ph = phone.getText().toString().trim();
+            String em = email.getText().toString().trim();
+            String ad = address.getText().toString().trim();
+            String pw = password.getText().toString();
+
+            if (n.isEmpty() || ph.isEmpty()
+                    || em.isEmpty() || ad.isEmpty()
+                    || pw.isEmpty()) {
+
+                Toast.makeText(this,
+                        "Please fill all details",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (ph.length() != 10) {
+                Toast.makeText(this,
+                        "Enter valid 10 digit mobile number",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (pw.length() < 6) {
+                Toast.makeText(this,
+                        "Password must be at least 6 characters",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            register.setEnabled(false);
+
+            auth.createUserWithEmailAndPassword(em, pw)
+                .addOnCompleteListener(this, task -> {
+
+                    if (task.isSuccessful()
+                            && auth.getCurrentUser() != null) {
+
+                        String uid =
+                                auth.getCurrentUser().getUid();
+
+                        Map<String, Object> member =
+                                new HashMap<>();
+
+                        member.put("name", n);
+                        member.put("phone", ph);
+                        member.put("email", em);
+                        member.put("address", ad);
+                        member.put("status", "pending");
+                        member.put("createdAt",
+                                FieldValue.serverTimestamp());
+
+                        db.collection("Members")
+                            .document(uid)
+                            .set(member)
+                            .addOnSuccessListener(result -> {
+
+                                auth.signOut();
+
+                                Toast.makeText(this,
+                                        "Registration Successful",
+                                        Toast.LENGTH_LONG).show();
+
+                                showHomeScreen();
+                            })
+                            .addOnFailureListener(error -> {
+
+                                auth.signOut();
+
+                                Toast.makeText(this,
+                                        "Registration Save Failed: "
+                                        + error.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+
+                                showHomeScreen();
+                            });
+
+                    } else {
+
+                        register.setEnabled(true);
+
+                        String message =
+                                task.getException() != null
+                                ? task.getException().getMessage()
+                                : "Unknown error";
+
+                        Toast.makeText(this,
+                                "Registration Failed: " + message,
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+        });
     }
 
     private void showAdminLogin() {
@@ -115,6 +255,12 @@ public class MainActivity extends Activity {
         login.setText("Login");
         layout.addView(login);
 
+        Button back = new Button(this);
+        back.setText("Back");
+        layout.addView(back);
+
+        back.setOnClickListener(v -> showHomeScreen());
+
         login.setOnClickListener(v -> {
 
             String e = email.getText().toString().trim();
@@ -132,12 +278,8 @@ public class MainActivity extends Activity {
             auth.signInWithEmailAndPassword(e, p)
                 .addOnCompleteListener(this, task -> {
 
-                    if (task.isSuccessful()) {
-
-                        if (auth.getCurrentUser() == null) {
-                            login.setEnabled(true);
-                            return;
-                        }
+                    if (task.isSuccessful()
+                            && auth.getCurrentUser() != null) {
 
                         String uid =
                                 auth.getCurrentUser().getUid();
@@ -160,35 +302,25 @@ public class MainActivity extends Activity {
 
                                 } else {
                                     auth.signOut();
-
                                     Toast.makeText(this,
                                             "Access Denied: Super Admin Only",
                                             Toast.LENGTH_LONG).show();
-
                                     showAdminLogin();
                                 }
                             })
                             .addOnFailureListener(error -> {
-
                                 auth.signOut();
-
                                 Toast.makeText(this,
                                         "Role Verification Failed: "
                                         + error.getMessage(),
                                         Toast.LENGTH_LONG).show();
-
                                 showAdminLogin();
                             });
 
                     } else {
-
                         login.setEnabled(true);
-
                         Toast.makeText(this,
-                                "Login Failed: "
-                                + (task.getException() != null
-                                ? task.getException().getMessage()
-                                : "Unknown error"),
+                                "Login Failed",
                                 Toast.LENGTH_LONG).show();
                     }
                 });
@@ -205,7 +337,6 @@ public class MainActivity extends Activity {
         Button members = new Button(this);
         members.setText("Members Management");
         layout.addView(members);
-
         members.setOnClickListener(v -> showMembers());
 
         Button logout = new Button(this);
@@ -227,7 +358,6 @@ public class MainActivity extends Activity {
         Button back = new Button(this);
         back.setText("Back to Dashboard");
         layout.addView(back);
-
         back.setOnClickListener(v -> showAdminHome());
 
         db.collection("Members")
@@ -238,12 +368,10 @@ public class MainActivity extends Activity {
                     addText("No Members Found",
                             18, Color.RED);
                 } else {
-
                     addText("Total Members: " + result.size(),
                             18, Color.GREEN);
 
                     result.forEach(document -> {
-
                         addText("Member ID: "
                                 + document.getId(),
                                 16, Color.BLACK);
@@ -255,7 +383,6 @@ public class MainActivity extends Activity {
                 }
             })
             .addOnFailureListener(error -> {
-
                 addText("Error: " + error.getMessage(),
                         14, Color.RED);
             });
