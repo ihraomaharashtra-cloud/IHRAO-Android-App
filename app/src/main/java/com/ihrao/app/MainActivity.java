@@ -130,19 +130,18 @@ public class MainActivity extends Activity {
         });
     }
 
+    
     private void showAdminHome() {
         layout.removeAllViews();
-        addText("IHRAO Admin Dashboard",26,Color.BLUE);
-        addText("Admin Login Successful",18,Color.GREEN);
+
+        addText("IHRAO Admin Dashboard", 26, Color.BLUE);
+        addText("Admin Login Successful", 18, Color.GREEN);
 
         Button logout = new Button(this);
         logout.setText("Logout");
         layout.addView(logout);
 
         logout.setOnClickListener(v -> {
-            auth.signOut();
-            showLanguageScreen();
-                logout.setOnClickListener(v -> {
             auth.signOut();
             showLanguageScreen();
         });
