@@ -10,7 +10,7 @@ import android.widget.Button;
 
 public class MainActivity extends Activity {
 
-    LinearLayout layout;
+    private LinearLayout layout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,7 +58,6 @@ public class MainActivity extends Activity {
         Button button = new Button(this);
         button.setText(name);
         button.setTextSize(18);
-
         layout.addView(button);
 
         button.setOnClickListener(v -> showWelcome(language));
@@ -83,8 +82,5 @@ public class MainActivity extends Activity {
 
         layout.removeAllViews();
         layout.addView(welcome);
-    }
-}
-        setContentView(layout);
     }
 }
