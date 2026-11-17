@@ -59,182 +59,55 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void showHomeScreen() {
-        layout.removeAllViews();
-        addText("IHRAO Home",28,Color.BLUE);
-        addMenu("Member Registration");
-        addMenu("Member Login");
-        addMenu("Digital ID Card");
-        addMenu("Complaint Registration");
-        addMenu("Appointment Letter");
-        addMenu("Office Bearers");
-        addMenu("Admin Login");
-    }
+   private void showAdminHome() {
+    layout.removeAllViews();
 
-    private void addMenu(String name) {
-        Button button = new Button(this);
-        button.setText(name);
-        layout.addView(button);
+    addText("IHRAO Admin Dashboard", 26, Color.BLUE);
+    addText("Admin Login Successful", 18, Color.GREEN);
 
-        if (name.equals("Admin Login")) {
-            button.setOnClickListener(v -> showAdminLogin());
-        }
-    }
+    Button members = new Button(this);
+    members.setText("Members Management");
+    layout.addView(members);
 
-    private void showAdminLogin() {
-        layout.removeAllViews();
-        addText("IHRAO Admin Login",28,Color.BLUE);
+    members.setOnClickListener(v -> showMembers());
 
-        EditText email = new EditText(this);
-        email.setHint("Admin Email");
-        email.setInputType(33);
-        layout.addView(email);
+    Button logout = new Button(this);
+    logout.setText("Logout");
+    layout.addView(logout);
 
-        EditText password = new EditText(this);
-        password.setHint("Password");
-        password.setInputType(129);
-        layout.addView(password);
-
-        Button login = new Button(this);
-        login.setText("Login");
-        layout.addView(login);
-
-        login.setOnClickListener(v -> {
-            String e = email.getText().toString().trim();
-            String p = password.getText().toString();
-
-            if (e.isEmpty() || p.isEmpty()) {
-                Toast.makeText(this,"Email आणि Password भरा",Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            login.setEnabled(false);
-
-            auth.signInWithEmailAndPassword(e,p)
-                .addOnCompleteListener(this, task -> {
-                    login.setEnabled(true);
-
-if (task.isSuccessful()) {
-    String uid = auth.getCurrentUser().getUid();
-
-    db.collection("Admins")
-        .document(uid)
-        .get()
-        .addOnSuccessListener(document -> {
-            if (document.exists()
-                && "super_admin".equals(document.getString("role"))
-                && "ihraomaharashtra@gmail.com".equalsIgnoreCase(e)) {
-
-                Toast.makeText(this,
-                    "Super Admin Login Successful",
-                    Toast.LENGTH_LONG).show();
-                showAdminHome();
-
-            } else {
-                auth.signOut();
-                Toast.makeText(this,
-                    "Access Denied: Super Admin Only",
-                    Toast.LENGTH_LONG).show();
-                showLanguageScreen();
-            }
-        })
-        .addOnFailureListener(error -> {
-            auth.signOut();
-            Toast.makeText(this,
-                "Role Verification Failed: " + error.getMessage(),
-                Toast.LENGTH_LONG).show();
-            showLanguageScreen();
-        });
-
-} else {
-    Toast.makeText(this,
-        "Login Failed: " + task.getException().getMessage(),
-        Toast.LENGTH_LONG).show();
+    logout.setOnClickListener(v -> {
+        auth.signOut();
+        showLanguageScreen();
+    });
 }
 
-                    } else {
-                        Toast.makeText(this,
-                            "Login Failed: " +
-                            (task.getException() != null
-                            ? task.getException().getMessage()
-                            : "Unknown error"),
-                            Toast.LENGTH_LONG).show();
-                    }
-                });
-        });
-    }
-
-    private void showAdminHome() {
-        layout.removeAllViews();
-        addText("IHRAO Admin Dashboard",26,Color.BLUE);
-        addText("Admin Login Successful",18,Color.GREEN);
-Button members = new Button(this);
-members.setText("Members Management");
-layout.addView(members);
-
-members.setOnClickListener(v -> {
-    showMembers();
-});
-        Button logout = new Button(this);
-        logout.setText("Logout");
-        layout.addView(logout);
-
-        logout.setOnClickListener(v -> {
-            auth.signOut();
-            showLanguageScreen();
-            private void showMembers() {
+private void showMembers() {
     layout.removeAllViews();
 
     addText("Members Management", 24, Color.BLUE);
+    addText("Loading Members...", 16, Color.BLACK);
 
     Button back = new Button(this);
     back.setText("Back to Dashboard");
     layout.addView(back);
-
     back.setOnClickListener(v -> showAdminHome());
-
-    addText("Loading Members...", 16, Color.BLACK);
 
     db.collection("Members").get()
         .addOnSuccessListener(result -> {
-            layout.removeAllViews();
-
-            addText("Members List", 24, Color.BLUE);
-
-            Button backButton = new Button(this);
-            backButton.setText("Back to Dashboard");
-            layout.addView(backButton);
-
-            backButton.setOnClickListener(
-                v -> showAdminHome()
-            );
-
             if (result.isEmpty()) {
                 addText("No Members Found", 18, Color.RED);
             } else {
                 result.forEach(document -> {
-                    addText(
-                        "Member ID: " + document.getId(),
-                        16,
-                        Color.BLACK
-                    );
-
-                    addText(
-                        String.valueOf(document.getData()),
-                        14,
-                        Color.DKGRAY
-                    );
+                    addText("Member ID: " + document.getId(),
+                            16, Color.BLACK);
+                    addText(String.valueOf(document.getData()),
+                            14, Color.DKGRAY);
                 });
             }
         })
         .addOnFailureListener(error -> {
-            addText(
-                "Error: " + error.getMessage(),
-                14,
-                Color.RED
-            );
+            addText("Error: " + error.getMessage(),
+                    14, Color.RED);
         });
 }
-        });
-    }
 }
