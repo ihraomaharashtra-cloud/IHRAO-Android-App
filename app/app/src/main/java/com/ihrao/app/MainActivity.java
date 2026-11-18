@@ -1,111 +1,119 @@
-
-
-    // ADMIN LOGIN
-    private void showAdminLogin() {
-        setup("IHRAO Admin Login");
-        EditText email = addInput("Admin Email");
-        email.setInputType(33);
-        EditText password = addInput("Password");
-        password.setInputType(129);
-        addButton("Login", () -> {
-            String e = email.getText().toString().trim();
-            String p = password.getText().toString();
-            if (e.isEmpty() || p.isEmpty()) { toast("Enter Email and Password"); return; }
-            auth.signInWithEmailAndPassword(e, p).addOnCompleteListener(task -> {
-                if (!task.isSuccessful() || auth.getCurrentUser() == null) { toast("Admin Login Failed"); return; }
-                String uid = auth.getCurrentUser().getUid();
-                db.collection("Admins").document(uid).get().addOnSuccessListener(doc -> {
-                    String role = doc.getString("role");
-                    if (doc.exists() && ("admin".equals(role) || "super_admin".equals(role))) {
-                        if (SUPER_ADMIN_EMAIL.equalsIgnoreCase(e) && !"super_admin".equals(role)) {
-                            auth.signOut(); toast("Super Admin Role Required"); showAdminLogin(); return;
-                        }
-                        adminRole = role;
-                        toast("Admin Login Successful");
-                        showAdminHome();
-                    } else {
-                        auth.signOut(); toast("Access Denied"); showAdminLogin();
-                    }
-                }).addOnFailureListener(error -> { auth.signOut(); toast("Role Check Failed: " + error.getMessage()); });
-            });
-        });
-        addButton("Back", this::showHomeScreen);
-    }
-
-    private void showAdminHome() {
-        setup("IHRAO Admin Dashboard");
-        addText("Role: " + adminRole, 18, Color.GREEN);
-        addButton("Members Management", this::showMembers);
-        addButton("Office Bearers Management", this::showManageBearers);
-        addButton("Issue Appointment Letter", this::showIssueLetter);
-        addButton("Complaint Management", this::showAllComplaints);
-        addButton("Logout", () -> { auth.signOut(); adminRole = ""; showLanguageScreen(); });
-    }
-
-    private void showMembers() {
-        setup("Members Management");
-        db.collection("Members").get().addOnSuccessListener(result -> {
-            addText("Total Members: " + result.size(), 18, Color.GREEN);
-            for (DocumentSnapshot doc : result) {
-                addText("--------------------", 14, Color.GRAY);
-                addText("Name: " + value(doc, "name"), 18, Color.BLACK);
-                addText("Mobile: " + value(doc, "phone"), 16, Color.BLACK);
-                addText("Email: " + value(doc, "email"), 16, Color.BLACK);
-                addText("Status: " + value(doc, "status"), 17, Color.BLUE);
-                addText("Member UID: " + doc.getId(), 12, Color.GRAY);
-                if (!"approved".equals(value(doc, "status"))) {
-                    addButton("Approve Member", () -> showApproveForm(doc));
-                    addButton("Reject Member", () -> rejectMember(doc));
-                }
+        db.collection("Complaints").get().addOnSuccessListener(snapshot -> {
+            for (DocumentSnapshot d : snapshot.getDocuments()) {
+                addText("Subject: " + safe(d, "subject") + "\nDetails: " + safe(d, "details") +
+                        "\nStatus: " + safe(d, "status") + "\nMember UID: " + safe(d, "uid"), 16, Color.BLACK);
             }
-        }).addOnFailureListener(error -> toast("Members Error: " + error.getMessage()));
-        addButton("Back", this::showAdminHome);
+        }).addOnFailureListener(e -> toast("Complaints access: Rules तपासा. " + e.getMessage()));
+        addButton("Back", this::showAdminDashboard);
     }
 
-    private void showApproveForm(DocumentSnapshot doc) {
-        setup("Approve Member");
-        addText("Member: " + value(doc, "name"), 18, Color.BLACK);
-        EditText designation = addInput("Designation / पद");
-        EditText district = addInput("District / जिल्हा");
-        addButton("Confirm Approval", () -> {
-            String d = designation.getText().toString().trim();
-            String dist = district.getText().toString().trim();
-            if (d.isEmpty() || dist.isEmpty()) { toast("Enter designation and district"); return; }
-            allocateMemberIdAndApprove(doc, d, dist);
+    private void showIssueLetter() {
+        setupLayout();
+        addText("ISSUE APPOINTMENT LETTER", 22, Color.BLUE);
+        EditText uid = addInput("Member UID", InputType.TYPE_CLASS_TEXT);
+        EditText title = addInput("Letter / Appointment Title", InputType.TYPE_CLASS_TEXT);
+        EditText body = new EditText(this);
+        body.setHint("Letter मजकूर");
+        body.setMinLines(5);
+        body.setGravity(Gravity.TOP);
+        layout.addView(body);
+        addButton("Issue Letter", () -> {
+            if (text(uid).isEmpty() || text(title).isEmpty() || body.getText().toString().trim().isEmpty()) {
+                toast("सर्व माहिती भरा."); return;
+            }
+            Map<String, Object> data = new HashMap<>();
+            data.put("memberUid", text(uid));
+            data.put("title", text(title));
+            data.put("body", body.getText().toString().trim());
+            data.put("createdAt", FieldValue.serverTimestamp());
+            data.put("issuedBy", auth.getCurrentUser() == null ? "" : auth.getCurrentUser().getUid());
+            db.collection("AppointmentLetters").add(data)
+                    .addOnSuccessListener(r -> toast("Appointment Letter issued"))
+                    .addOnFailureListener(e -> toast("Letter failed: " + e.getMessage()));
         });
-        addButton("Back", this::showMembers);
+        addButton("Back", this::showAdminDashboard);
     }
 
-    private void allocateMemberIdAndApprove(DocumentSnapshot member, String designation, String district) {
-        db.runTransaction(transaction -> {
-            DocumentSnapshot counter = transaction.get(db.collection("Counters").document("memberId"));
-            long next;
-            if (!counter.exists()) next = 1;
-            else next = counter.getLong("lastNumber") == null ? 1 : counter.getLong("lastNumber") + 1;
-            String newId = String.format(java.util.Locale.US, "IHRAO-MH-%04d", next);
-            Map<String, Object> counterData = new HashMap<>();
-            counterData.put("lastNumber", next);
-            transaction.set(db.collection("Counters").document("memberId"), counterData, SetOptions.merge());
-
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("status", "approved");
-            updates.put("memberId", newId);
-            updates.put("approvedAt", FieldValue.serverTimestamp());
-            updates.put("designation", designation);
-            updates.put("district", district);
-            transaction.update(db.collection("Members").document(member.getId()), updates);
-            return newId;
-        }).addOnSuccessListener(id -> {
-            toast("Member Approved: " + id);
-            showMembers();
-        }).addOnFailureListener(error ->
-            toast("Approval Failed. Check Firestore Rules and Counter: " + error.getMessage()));
+    private void showMyLetters(String uid) {
+        setupLayout();
+        addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
+        db.collection("AppointmentLetters").whereEqualTo("memberUid", uid).get()
+                .addOnSuccessListener(snapshot -> {
+                    for (DocumentSnapshot d : snapshot.getDocuments()) {
+                        addText(safe(d, "title") + "\n" + safe(d, "body"), 16, Color.BLACK);
+                    }
+                    if (snapshot.isEmpty()) addText("अजून पत्र उपलब्ध नाही.", 16, Color.DKGRAY);
+                }).addOnFailureListener(e -> toast("Letters access: Rules तपासा. " + e.getMessage()));
+        addButton("Back", this::reloadMemberProfile);
     }
 
-    private void rejectMember(DocumentSnapshot doc) {
-        db.collection("Members").document(doc.getId()).update("status", "rejected")
-            .addOnSuccessListener(x -> { toast("Member Rejected"); showMembers(); })
-            .addOnFailureListener(e -> toast("Reject Failed: " + e.getMessage()));
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_IMAGE && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            uploadPhoto(uri);
+        }
+    }
+
+    private void uploadPhoto(Uri uri) {
+        if (auth.getCurrentUser() == null) { toast("Login करा."); return; }
+        toast("Photo upload सुरू आहे...");
+        String uid = auth.getCurrentUser().getUid();
+        executor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                String boundary = "----IHRAO" + System.currentTimeMillis();
+                URL url = new URL("https://api.cloudinary.com/v1_1/" + cloudinaryCloudName + "/image/upload");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setDoOutput(true);
+                connection.setRequestMethod("POST");
+                connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+                DataOutputStream out = new DataOutputStream(connection.getOutputStream());
+                writeField(out, boundary, "upload_preset", cloudinaryUploadPreset);
+                out.writeBytes("--" + boundary + "\r\n");
+                out.writeBytes("Content-Disposition: form-data; name=\"file\"; filename=\"member.jpg\"\r\n");
+                out.writeBytes("Content-Type: application/octet-stream\r\n\r\n");
+                InputStream in = getContentResolver().openInputStream(uri);
+                byte[] buffer = new byte[4096];
+                int len;
+                while ((len = in.read(buffer)) != -1) out.write(buffer, 0, len);
+                in.close();
+                out.writeBytes("\r\n--" + boundary + "--\r\n");
+                out.flush();
+                out.close();
+                int response = connection.getResponseCode();
+                InputStream responseStream = response >= 200 && response < 300 ?
+                        connection.getInputStream() : connection.getErrorStream();
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                byte[] b = new byte[2048];
+                while ((len = responseStream.read(b)) != -1) bytes.write(b, 0, len);
+                responseStream.close();
+                String result = new String(bytes.toByteArray(), "UTF-8");
+                if (response < 200 || response >= 300) throw new Exception("Cloudinary HTTP " + response + ": " + result);
+                org.json.JSONObject json = new org.json.JSONObject(result);
+                String imageUrl = json.getString("secure_url");
+                runOnUiThread(() -> db.collection("Members").document(uid)
+                        .update("photoUrl", imageUrl)
+                        .addOnSuccessListener(v -> { toast("Photo uploaded"); reloadMemberProfile(); })
+                        .addOnFailureListener(e -> toast("Photo saved नाही. Firestore Rules मध्ये photoUrl update परवानगी आवश्यक: " + e.getMessage())));
+            } catch (Exception e) {
+                runOnUiThread(() -> toast("Photo upload failed: " + e.getMessage()));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
+    private void writeField(DataOutputStream out, String boundary, String name, String value) throws Exception {
+        out.writeBytes("--" + boundary + "\r\n");
+        out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n");
+        out.writeBytes(value + "\r\n");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
     }
 }
-
