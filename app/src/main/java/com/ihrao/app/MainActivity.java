@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     private static final int CREATE_LETTER_PDF = 502;
     private byte[] pendingLetterPdf;
 
- private static final String IHRAO_LOGO_BASE64 =
+  private static final String IHRAO_LOGO_BASE64 =
             "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIj" +
             "JSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk" +
             "JCQkJCQkJCT/wAARCADwAPADASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAAAAYFBwMECAIBCf/EAFIQAAEDAwIDBAYFBwcI" +
