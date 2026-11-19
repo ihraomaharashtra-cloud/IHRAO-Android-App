@@ -2011,12 +2011,12 @@ private void uploadPhoto(Uri uri) {
 
 private void writeField(DataOutputStream out, String boundary, String name, String value) throws Exception {
         out.writeBytes("--" + boundary + "\r\n");
-        out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n");
-        out.writeBytes(value + "\r\n");
-    @Override
+     @Override
 protected void onDestroy() {
     super.onDestroy();
     executor.shutdown();
 }
-    }
+        out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n");
+        out.writeBytes(value + "\r\n");
+       }
     
