@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
             "JC1dOU47gcnHu018VLdmVi1GIVJjdqtmQ2Ust7YSAU7eQyNYY9y06w6DTrf9ITUKwhCWUxmVZPaKPQnuAJ9+2tpZxASh5pGJYJon" +
             "gALV73rqYwmml43GHl4UFIJVxUTenawGgtGHhjY7lnQ5FVq6kNS3m8FGRhhsbnJ8T3+7Vbcb+O5p7rlCoSkqlg4Wo4KY/modCvwS" +
             "dk9TvsJ/j7xWctemoo9MVz1WV6jaW9+VXQrx34OyR3q/q6W7f+is1VrLEmu1GVFueYfSOfPOhnO4QsfeJzknOc6HU9jX9TMnxK9I" +
-     "PZl0obEuwPCPU84mOD/ASmdjHu67ZTNwVKZiQ2jtO2YbJ3ypX84r8Bq4rouGBZ1uTq1NKURYLBc5RtnHspHmTgD365Xp9H4vcDq7" +
+            "PZl0obEuwPCPU84mOD/ASmdjHu67ZTNwVKZiQ2jtO2YbJ3ypX84r8Bq4rouGBZ1uTq1NKURYLBc5RtnHspHmTgD365Xp9H4vcDq7" +
             "HhU9K3oUyQhhoJPawpC1HCQc+wT8DqT41u8SpVOfpFbmszIy5AffYjtBCWSlntEpSepSRz9ScqbOh1sF1wEqBBgxLoQmgTeInhDb" +
             "E3jRxSmXLX0l6FGe9MlBW6Vrz9myPLbp4J89dhAYGMAe7Vb8Ardplt8OaexAlxJcmUPSpjjDiV/aKHsnH6IwPhqyM+Wh5pzGugyG" +
             "UbMIwprxjjz6Rv8A23t/8OH+/XR13cQfqySaJRIzs2sKeYjlwsKVFhqdICS8sdNt+XOTt0zrm76SjhZ40dqlBWUMRFBA6qI3x8dd" +
@@ -208,7 +208,7 @@ public class MainActivity extends Activity {
             "Se7IGceemerVupzr3nFNSESjW8lD0hrmwXzjJGO/PTfbWjbfEG6Ztbpsqc0wKRVpKo7DYSApOO8d+225676fNqfTLjABUJFbn+Jo" +
             "KcaXpHnHUy6pk41KoVGlhbxDEa8K2rDrdu1Wtkgf/cx/5a9NelO5iV3DazA75rjnwS0r/HTZrzT/APtt9D7mPUMf7rvUf9RC9f8A" +
             "HVJs6qoQMrQwXU+9JCv4a2XVw6lb/bTWkyIbscOuIUnmCk8vN079ScuOmXFejrGUuoUg+4jGlqw3jItONFf9ZyLzwnQfFCinHyA1" +
-     "ZB/0a/xV7j+oqoUmKfyT7H/9RSlauikV6sNtuQBT6IwrKY8NpIdd/rHbc/hq3eHd1QK9Efh02kuU2NCCQ2lXRYOd9vdpVq13Qrau" +
+            "ZB/0a/xV7j+oqoUmKfyT7H/9RSlauikV6sNtuQBT6IwrKY8NpIdd/rHbc/hq3eHd1QK9Efh02kuU2NCCQ2lXRYOd9vdpVq13Qrau" +
             "OXTqRZ0N2LTsGU6ln1wnbKgcbDfv1IcOplfuK4JdyTFCPSXEKYYZPqpI5tgkeWNz3k69FPpDkriKMKQARVXHkNSOMea2cotTeELx" +
             "KJINE6DmcgDwidVDadvWsU6QnLNUpjaiPHlKkH8CNUbVKfVLHuNTXM4xKiuc7Lo25052UPEEavm5j9X3Hb9W6I7ZcF0+CXB6uf2k" +
             "j563bmtGk3bFDFRYJWj828g4W2fI/wANCyG0hKkFwVQsAHtb2gzaGyjNhQbNFoUSOhv75Ql8RL1dVYVOfhrLbtYSApSTulOMrA+O" +
@@ -330,7 +330,7 @@ public class MainActivity extends Activity {
             "/wANSmjV9+5/I+cZ/TtD/EeQjCzCix9mYzLX9RAH7tZsaNGsySbmNQALCDRo0a5HYNGjRqRINGjRqRINGjRqRINGjRqRINGjRqRI" +
             "/9k=";
 
-    private static final String PRESIDENT_SIGNATURE_BASE64 =
+ private static final String PRESIDENT_SIGNATURE_BASE64 =
             "iVBORw0KGgoAAAANSUhEUgAAARcAAACWCAYAAAD0SMwdAADWlklEQVR42uy9Z7xd1X0m/Ky1dj+9n3P7vWoIBEjogoRouoAAY8dx" +
             "4jGxJ71nMnkzJe9MZlLGJomTdzLJJDOZSe/Vo4wdtwiQBFeAEBJcIYH6lXR7O73uvvda7wchDBg72MGJsfX8fveDtnZZZ629n/Xv" +
             "f4JruIZ/JuybnlaVmrhZjboX77rppubX2/geO/zK7ZSJJIMEBnpu4vbNc291nhCCHDy68GNg7OKe2wYOXlvZK6DXpuAa/rmQrNWo" +
