@@ -122,415 +122,609 @@ private void showLanguage() {
         addButton("English", () -> { selectedLanguage = "en"; showHomeScreen(); });
         addButton("Back", this::showHomeScreen);
     }
-       
-    private void showRegistration() {
-        setupLayout();
-        addText("IHRAO MEMBER REGISTRATION", 23, Color.BLUE);
-        EditText name = addInput("पूर्ण नाव / Full Name", InputType.TYPE_CLASS_TEXT);
-        EditText phone = addInput("मोबाईल नंबर", InputType.TYPE_CLASS_PHONE);
-        EditText email = addInput("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        EditText address = addInput("पूर्ण पत्ता", InputType.TYPE_CLASS_TEXT);
-        EditText password = addInput("Password (किमान 6 अक्षरे)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        addButton("Register", () -> {
-String n = text(name), ph = text(phone), em = text(email), ad = text(address), pw = text(password);
-            if (n.isEmpty() || ph.isEmpty() || em.isEmpty() || ad.isEmpty() || pw.length() < 6) {
-                toast("सर्व माहिती भरा. Password किमान 6 अक्षरांचा असावा.");
-                return;
-            }
-auth.createUserWithEmailAndPassword(em, pw).addOnSuccessListener(result -> {
-                FirebaseUser user = result.getUser();
-                if (user == null) { toast("Registration failed"); return; }
-                Map<String, Object> data = new HashMap<>();
-                data.put("uid", user.getUid());
-                data.put("name", n);
-                data.put("phone", ph);
-                data.put("email", em);
-                data.put("address", ad);
-                data.put("status", "pending");
-                data.put("createdAt", FieldValue.serverTimestamp());
-                data.put("memberId", "");
-                db.collection("Members").document(user.getUid()).set(data)
-                        .addOnSuccessListener(v -> {
-                           toast("नोंदणी यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
-                            showHomeScreen();
-                        })
-                        .addOnFailureListener(e -> toast("Firestore Error: " + e.getMessage()));
-            }).addOnFailureListener(e -> toast("Registration Error: " + e.getMessage()));
-        });
-        addButton("Back", this::showHomeScreen);
+    public class MainActivity extends Activity {
+
+    private LinearLayout layout;
+    private FirebaseAuth auth;
+    private FirebaseFirestore db;
+
+    private String currentRole = "member";
+    private String selectedLanguage = "mr";
+
+    private String cloudinaryCloudName = "grogdsqs";
+    private String cloudinaryUploadPreset = "ihrao_members";
+
+    private final ExecutorService executor =
+            Executors.newSingleThreadExecutor();
+
+    private static final int PICK_IMAGE = 501;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        auth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+
+        showHomeScreen();
     }
+        // HOME SCREEN
+private void showHomeScreen() {
 
-    private void showMemberLogin() {
-        setupLayout();
-        addText("MEMBER LOGIN", 24, Color.BLUE);
-        EditText email = addInput("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        EditText password = addInput("Password", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        addButton("Login", () -> login(email, password, false));
-        addButton("Back", this::showHomeScreen);
-    }
+    setup("IHRAO - Home");
 
-    private void showAdminLogin() {
-        setupLayout();
-        addText("IHRAO ADMIN LOGIN", 24, Color.BLUE);
-        EditText email = addInput("Admin Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        EditText password = addInput("Password", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        addButton("Admin Login", () -> login(email, password, true));
-        addButton("Back", this::showHomeScreen);
-    }   
+    addButton("Member Login", () -> showMemberLogin());
 
-    private void login(EditText email, EditText password, boolean admin) {
-        String em = text(email), pw = text(password);
-        if (em.isEmpty() || pw.isEmpty()) { toast("Email आणि Password भरा"); return; }
-        auth.signInWithEmailAndPassword(em, pw).addOnSuccessListener(result -> {
-            FirebaseUser user = result.getUser();
-            if (user == null) { toast("Login failed"); return; }
-            if (admin) {
-                db.collection("Admins").document(user.getUid()).get()
-                        .addOnSuccessListener(doc -> {
-                            String role = doc.getString("role");
-                            if ("super_admin".equals(role) || "admin".equals(role)) {
-                                currentRole = role;
-                                showAdminDashboard();
-                            } else {
-                                auth.signOut();
-                                toast("या खात्याला Admin परवानगी नाही.");
-                            }
-                        }).addOnFailureListener(e -> toast("Admin तपासणी अयशस्वी: " + e.getMessage()));
-            } else {
-    db.collection("Members").document(user.getUid()).get()
-                        .addOnSuccessListener(doc -> {
-                            if (!doc.exists()) { toast("Member record सापडला नाही."); return; }
-                            if ("approved".equals(doc.getString("status"))) showMemberProfile(doc);
-                            else toast("तुमचे खाते अजून मंजूर झालेले नाही.");
-                        }).addOnFailureListener(e -> toast("Login Error: " + e.getMessage()));
-            }
-        }).addOnFailureListener(e -> toast("Login Error: " + e.getMessage()));
-    }
+    addButton("Admin Login", () -> showAdminLogin());
 
-    private void showMemberProfile(DocumentSnapshot doc) {
-        setupLayout();
-        addText("IHRAO MEMBER PROFILE", 24, Color.BLUE);
-        addText("Name: " + safe(doc, "name"), 18, Color.BLACK);
-        addText("Mobile: " + safe(doc, "phone"), 18, Color.BLACK);
-        addText("Email: " + safe(doc, "email"), 18, Color.BLACK);
-        addText("Address: " + safe(doc, "address"), 18, Color.BLACK);
-        addText("Member ID: " + safe(doc, "memberId"), 20, Color.rgb(0, 100, 0));
-        addText("Designation: " + safe(doc, "designation"), 17, Color.BLACK);
-        addText("District: " + safe(doc, "district"), 17, Color.BLACK);
-        String photo = doc.getString("photoUrl");
-        if (photo != null && !photo.isEmpty()) addText("Profile Photo URL: " + photo, 12, Color.DKGRAY);
-        addButton("Upload / Change Photo", () -> {
-            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
-            pick.setType("image/*");
-            startActivityForResult(Intent.createChooser(pick, "Select Photo"), PICK_IMAGE);
-        });
-        addButton("Digital ID Card + QR", () -> showDigitalId(doc));
-        addButton("Submit Complaint", this::showComplaintForm);
-        addButton("My Appointment Letters", () -> showMyLetters(doc.getId()));
-        addButton("Logout", () -> { auth.signOut(); showHomeScreen(); });
-    }
+    addButton("New Member Registration", () -> showMemberRegistration());
 
-    private String safe(DocumentSnapshot doc, String key) {
-        String value = doc.getString(key);
-        return value == null ? "" : value;
-    }        
-    
-    private void showDigitalId(DocumentSnapshot doc) {
-        setupLayout();
-        addText("IHRAO DIGITAL ID CARD", 24, Color.BLUE);
-        addText("INDIAN HUMAN RIGHTS ASSOCIATION", 14, Color.DKGRAY);
-        addText("Name: " + safe(doc, "name"), 18, Color.BLACK);
-        addText("Member ID: " + safe(doc, "memberId"), 20, Color.rgb(0, 100, 0));
-        addText("Designation: " + safe(doc, "designation"), 16, Color.BLACK);
-        addText("District: " + safe(doc, "district"), 16, Color.BLACK);
-        ImageView qrView = new ImageView(this);
-        try {
-String id = safe(doc, "memberId");
-            if (!id.isEmpty()) {
-                BitMatrix matrix = new QRCodeWriter().encode(id, BarcodeFormat.QR_CODE, 500, 500);
-                Bitmap bitmap = Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888);
-                for (int x = 0; x < 500; x++) {
-                    for (int y = 0; y < 500; y++) bitmap.setPixel(x, y, matrix.get(x, y) ? Color.BLACK : Color.WHITE);
-                }
-                qrView.setImageBitmap(bitmap);
-                qrView.setAdjustViewBounds(true);
-                layout.addView(qrView);
-            }
-        } catch (WriterException e) {
-            toast("QR तयार करता आला नाही: " + e.getMessage());
-        }
-        addText("टीप: QR मध्ये फक्त Member ID आहे. अधिकृत पडताळणीसाठी स्वतंत्र verification व्यवस्था आवश्यक आहे.", 13, Color.DKGRAY);
-        addButton("Back to Profile", () -> reloadMemberProfile());
-    }
+    addButton("Language / भाषा", () -> showLanguageScreen());
+}
+        // MEMBER LOGIN
+private void showMemberLogin() {
 
-    private void reloadMemberProfile() {
-        if (auth.getCurrentUser() == null) { showHomeScreen(); return; }
-        db.collection("Members").document(auth.getCurrentUser().getUid()).get()
-                .addOnSuccessListener(this::showMemberProfile)
-                .addOnFailureListener(e -> toast(e.getMessage()));
-    }      
+    setup("IHRAO Member Login");
 
-private void showAdminDashboard() {
-        setupLayout();
-        addText("IHRAO ADMIN DASHBOARD", 24, Color.BLUE);
-        addButton("All Members / Pending Approval", this::showMembers);
-        addButton("Office Bearers Management", this::showBearersAdmin);
-        addButton("View Complaints", this::showAllComplaints);
-        addButton("Issue Appointment Letter", this::showIssueLetter);
-        addButton("Logout", () -> { auth.signOut(); currentRole = "member"; showHomeScreen(); });
-    }
+    EditText email = addInput("Member Email");
+    email.setInputType(33);
 
-    private void showMembers() {
-        setupLayout();
-        addText("MEMBER MANAGEMENT", 23, Color.BLUE);
-        if (!"super_admin".equals(currentRole)) {
-            addText("Members list फक्त Super Admin साठी उपलब्ध आहे.", 16, Color.RED);
-            addButton("Back", this::showAdminDashboard);
+    EditText password = addInput("Password");
+    password.setInputType(129);
+
+    addButton("Login", () -> {
+
+        String e = email.getText().toString().trim();
+        String p = password.getText().toString().trim();
+
+        if (e.isEmpty() || p.isEmpty()) {
+            toast("Please enter email and password");
             return;
         }
-        db.collection("Members").get().addOnSuccessListener(snapshot -> {
-            for (DocumentSnapshot d : snapshot.getDocuments()) {
-                addText(safe(d, "name") + " | " + safe(d, "phone") + " | " + safe(d, "status"), 16, Color.BLACK);
-                if ("pending".equals(d.getString("status"))) {
-                    addButton("Approve: " + safe(d, "name"), () -> showApprovalDialog(d));
-                    addButton("Reject: " + safe(d, "name"), () -> rejectMember(d.getId()));
-                }
+
+        auth.signInWithEmailAndPassword(e, p)
+            .addOnSuccessListener(result -> {
+
+                String uid = auth.getCurrentUser().getUid();
+
+                db.collection("users").document(uid)
+                    .get()
+                    .addOnSuccessListener(document -> {
+
+                        if (document.exists()) {
+
+                            currentRole = document.getString("role");
+
+                            if (currentRole == null) {
+                                currentRole = "member";
+                            }
+
+                            showMemberDashboard();
+
+                        } else {
+                            toast("Member record not found");
+                            auth.signOut();
+                        }
+                    })
+                    .addOnFailureListener(error ->
+                        toast(error.getMessage())
+                    );
+            })
+            .addOnFailureListener(error ->
+                toast("Login Failed: " + error.getMessage())
+            );
+    });
+}
+        // MEMBER DASHBOARD
+private void showMemberDashboard() {
+
+    setup("IHRAO Member Dashboard");
+
+    addButton("My Profile", () -> showMyProfile());
+
+    addButton("Update Profile", () -> showUpdateProfile());
+
+    addButton("Upload Photo", () -> uploadMemberPhoto());
+
+    addButton("Membership Details", () -> showMembershipDetails());
+
+    addButton("Notifications", () -> showNotifications());
+
+    addButton("Logout", () -> {
+        auth.signOut();
+        currentRole = "member";
+        showHomeScreen();
+    });
+}
+        // MY PROFILE
+private void showMyProfile() {
+
+    setup("My Profile");
+
+    if (auth.getCurrentUser() == null) {
+        toast("Please login first");
+        showHomeScreen();
+        return;
+    }
+
+    String uid = auth.getCurrentUser().getUid();
+
+    TextView info = new TextView(this);
+    info.setText("Loading Profile...");
+    info.setTextSize(17);
+    info.setPadding(15, 20, 15, 20);
+    layout.addView(info);
+
+    db.collection("users")
+        .document(uid)
+        .get()
+        .addOnSuccessListener(document -> {
+
+            if (document.exists()) {
+
+                StringBuilder profile = new StringBuilder();
+
+                profile.append("Name: ")
+                    .append(document.getString("name")).append("\n\n");
+
+                profile.append("Email: ")
+                    .append(document.getString("email")).append("\n\n");
+
+                profile.append("Mobile: ")
+                    .append(document.getString("mobile")).append("\n\n");
+
+                profile.append("Membership ID: ")
+                    .append(document.getString("membershipId")).append("\n\n");
+
+                profile.append("Role: ")
+                    .append(document.getString("role"));
+
+                info.setText(profile.toString());
+
+            } else {
+                info.setText("Profile not found");
             }
-        }).addOnFailureListener(e -> toast("Members Error: " + e.getMessage()));
-        addButton("Back", this::showAdminDashboard);
+        })
+        .addOnFailureListener(error ->
+            info.setText("Error: " + error.getMessage())
+        );
+
+    addButton("Back", () -> showMemberDashboard());
+}
+        // UPDATE PROFILE
+private void showUpdateProfile() {
+
+    setup("Update My Profile");
+
+    if (auth.getCurrentUser() == null) {
+        toast("Please login first");
+        showHomeScreen();
+        return;
     }
 
-    private void showApprovalDialog(DocumentSnapshot memberDoc) {
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(30, 20, 30, 10);
-        box.setOrientation(LinearLayout.VERTICAL);
-        EditText designation = new EditText(this);
-        designation.setHint("Designation");
-        EditText district = new EditText(this);
-        district.setHint("District");
-        box.addView(designation);
-        box.addView(district);
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Approve Member")
-                .setView(box)
-                .setPositiveButton("Approve", (dialog, which) ->
-                        approveMember(memberDoc.getId(), text(designation), text(district)))
-                .setNegativeButton("Cancel", null).show();
-    }
+    String uid = auth.getCurrentUser().getUid();
 
-    private void approveMember(String uid, String designation, String district) {
-        if (designation.isEmpty() || district.isEmpty()) { toast("Designation आणि District भरा."); return; }
-        com.google.firebase.firestore.DocumentReference member = db.collection("Members").document(uid);
-        com.google.firebase.firestore.DocumentReference counter = db.collection("Counters").document("memberId");
-        db.runTransaction(transaction -> {
-            DocumentSnapshot counterDoc = transaction.get(counter);
-            DocumentSnapshot memberDoc = transaction.get(member);
-            if (!counterDoc.exists()) throw new IllegalStateException("Counters/memberId मध्ये lastNumber: 0 तयार करा.");
-            if (!memberDoc.exists() || !"pending".equals(memberDoc.getString("status")))
-                throw new IllegalStateException("Member pending स्थितीत नाही.");
-            Long last = counterDoc.getLong("lastNumber");
-            if (last == null) throw new IllegalStateException("Counter lastNumber चुकीचा आहे.");
-            long next = last + 1;
-            String memberId = String.format(java.util.Locale.US, "IHRAO-MH-%04d", next);
-            Map<String, Object> counterUpdate = new HashMap<>();
-            counterUpdate.put("lastNumber", next);
-            transaction.update(counter, counterUpdate);
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("status", "approved");
-            updates.put("memberId", memberId);
-            updates.put("approvedAt", FieldValue.serverTimestamp());
-            updates.put("designation", designation);
-            updates.put("district", district);
-            transaction.update(member, updates);
-            return memberId;
-        }).addOnSuccessListener(id -> { toast("Approved! Member ID: " + id); showMembers(); })
-          .addOnFailureListener(e -> toast("Approval Failed: " + e.getMessage()));
-    }
+    EditText name = addInput("Full Name");
+    EditText mobile = addInput("Mobile Number");
+    EditText address = addInput("Address");
 
-    private void rejectMember(String uid) {
-        db.collection("Members").document(uid).update("status", "rejected")
-                .addOnSuccessListener(v -> { toast("Member rejected"); showMembers(); })
-                .addOnFailureListener(e -> toast("Reject Error: " + e.getMessage()));
-    }
-     
-    private void showOfficeBearers() {
-        setupLayout();
-        addText("IHRAO OFFICE BEARERS", 23, Color.BLUE);
-        db.collection("OfficeBearers").get().addOnSuccessListener(snapshot -> {
-            if (snapshot.isEmpty()) addText("सध्या माहिती उपलब्ध नाही.", 16, Color.DKGRAY);
-            for (DocumentSnapshot d : snapshot.getDocuments()) {
-                addText(safe(d, "name") + "\n" + safe(d, "designation") + "\n" + safe(d, "district") + "\n" + safe(d, "phone"), 17, Color.BLACK);
+    db.collection("users").document(uid)
+        .get()
+        .addOnSuccessListener(doc -> {
+
+            if (doc.exists()) {
+                name.setText(doc.getString("name"));
+                mobile.setText(doc.getString("mobile"));
+                address.setText(doc.getString("address"));
             }
-        }).addOnFailureListener(e -> toast("Office Bearers: Firestore Rules तपासा. " + e.getMessage()));
-        addButton("Back", this::showHomeScreen);
-    }
-
-private void showBearersAdmin() {
-        setupLayout();
-        addText("OFFICE BEARERS MANAGEMENT", 22, Color.BLUE);
-        EditText name = addInput("Name", InputType.TYPE_CLASS_TEXT);
-        EditText designation = addInput("Designation", InputType.TYPE_CLASS_TEXT);
-        EditText district = addInput("District", InputType.TYPE_CLASS_TEXT);
-        EditText phone = addInput("Phone", InputType.TYPE_CLASS_PHONE);
-        addButton("Add Office Bearer", () -> {
-            Map<String, Object> data = new HashMap<>();
-            data.put("name", text(name));
-            data.put("designation", text(designation));
-            data.put("district", text(district));
-            data.put("phone", text(phone));
-            if (text(name).isEmpty() || text(designation).isEmpty()) { toast("Name आणि Designation आवश्यक."); return; }
-            db.collection("OfficeBearers").add(data)
-                    .addOnSuccessListener(r -> toast("Office Bearer added"))
-                    .addOnFailureListener(e -> toast("Add failed: " + e.getMessage()));
         });
-        addButton("View Office Bearers", this::showOfficeBearers);
-        addButton("Back", this::showAdminDashboard);
+
+    addButton("Save Changes", () -> {
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("name", name.getText().toString().trim());
+        data.put("mobile", mobile.getText().toString().trim());
+        data.put("address", address.getText().toString().trim());
+
+        db.collection("users").document(uid)
+            .update(data)
+            .addOnSuccessListener(unused -> {
+                toast("Profile Updated Successfully");
+                showMyProfile();
+            })
+            .addOnFailureListener(error ->
+                toast("Update Failed: " + error.getMessage())
+            );
+    });
+
+    addButton("Back", () -> showMemberDashboard());
+}
+        import android.content.Intent;
+import android.net.Uri;
+
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.UUID;
+
+import org.json.JSONObject;
+        // UPLOAD MEMBER PHOTO
+private void uploadMemberPhoto() {
+
+    if (auth.getCurrentUser() == null) {
+        toast("Please login first");
+        return;
     }
 
-    private void showComplaintForm() {
-        setupLayout();
-        addText("SUBMIT COMPLAINT", 23, Color.BLUE);
-        EditText subject = addInput("Complaint Subject", InputType.TYPE_CLASS_TEXT);
-        EditText details = new EditText(this);
-        details.setHint("Complaint Details");
-        details.setMinLines(4);
-        details.setGravity(Gravity.TOP);
-        layout.addView(details);
-        addButton("Submit", () -> {
-            if (auth.getCurrentUser() == null) { toast("Login करा."); return; }
-            Map<String, Object> data = new HashMap<>();
-            data.put("uid", auth.getCurrentUser().getUid());
-            data.put("subject", text(subject));
-            data.put("details", details.getText().toString().trim());
-            data.put("status", "submitted");
-            data.put("createdAt", FieldValue.serverTimestamp());
-            db.collection("Complaints").add(data)
-                    .addOnSuccessListener(r -> { toast("Complaint submitted"); reloadMemberProfile(); })
-                    .addOnFailureListener(e -> toast("Complaint failed: " + e.getMessage()));
-        });
-        addButton("Back", this::reloadMemberProfile);
-    }
+    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+    intent.setType("image/*");
+    intent.addCategory(Intent.CATEGORY_OPENABLE);
 
-    private void showAllComplaints() {
-        setupLayout();
-        addText("ALL COMPLAINTS", 23, Color.BLUE);
-        db.collection("Complaints").get().addOnSuccessListener(snapshot -> {
-            for (DocumentSnapshot d : snapshot.getDocuments()) {
-                addText("Subject: " + safe(d, "subject") + "\nDetails: " + safe(d, "details") +
-                        "\nStatus: " + safe(d, "status") + "\nMember UID: " + safe(d, "uid"), 16, Color.BLACK);
+    startActivityForResult(
+        Intent.createChooser(intent, "Select Member Photo"),
+        PICK_IMAGE
+    );
+}
+
+
+// IMAGE PICK RESULT
+@Override
+protected void onActivityResult(
+        int requestCode,
+        int resultCode,
+        Intent data) {
+
+    super.onActivityResult(requestCode, resultCode, data);
+
+    if (requestCode == PICK_IMAGE &&
+            resultCode == RESULT_OK &&
+            data != null &&
+            data.getData() != null) {
+
+        Uri imageUri = data.getData();
+
+        toast("Uploading Photo...");
+
+        uploadToCloudinary(imageUri);
+    }
+}
+
+
+// CLOUDINARY UPLOAD
+private void uploadToCloudinary(Uri imageUri) {
+
+    String uid = auth.getCurrentUser().getUid();
+
+    executor.execute(() -> {
+
+        HttpURLConnection connection = null;
+
+        try {
+
+            InputStream inputStream =
+                getContentResolver().openInputStream(imageUri);
+
+            if (inputStream == null) {
+                throw new Exception("Cannot read selected image");
             }
-        }).addOnFailureListener(e -> toast("Complaints access: Rules तपासा. " + e.getMessage()));
-        addButton("Back", this::showAdminDashboard);
-    }
 
-      private void showIssueLetter() {
-        setupLayout();
-        addText("ISSUE APPOINTMENT LETTER", 22, Color.BLUE);
-        EditText uid = addInput("Member UID", InputType.TYPE_CLASS_TEXT);
-        EditText title = addInput("Letter / Appointment Title", InputType.TYPE_CLASS_TEXT);
-        EditText body = new EditText(this);
-        body.setHint("Letter मजकूर");
-        body.setMinLines(5);
-        body.setGravity(Gravity.TOP);
-        layout.addView(body);
-        addButton("Issue Letter", () -> {
-            if (text(uid).isEmpty() || text(title).isEmpty() || body.getText().toString().trim().isEmpty()) {
-                toast("सर्व माहिती भरा."); return;
+            ByteArrayOutputStream buffer =
+                new ByteArrayOutputStream();
+
+            byte[] bytes = new byte[8192];
+            int length;
+
+            while ((length = inputStream.read(bytes)) != -1) {
+                buffer.write(bytes, 0, length);
             }
- Map<String, Object> data = new HashMap<>();
-            data.put("memberUid", text(uid));
-            data.put("title", text(title));
-            data.put("body", body.getText().toString().trim());
-            data.put("createdAt", FieldValue.serverTimestamp());
-            data.put("issuedBy", auth.getCurrentUser() == null ? "" : auth.getCurrentUser().getUid());
-            db.collection("AppointmentLetters").add(data)
-                    .addOnSuccessListener(r -> toast("Appointment Letter issued"))
-                    .addOnFailureListener(e -> toast("Letter failed: " + e.getMessage()));
-        });
-        addButton("Back", this::showAdminDashboard);
-    }       
-    
-    private void showMyLetters(String uid) {
-        setupLayout();
-        addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
-        db.collection("AppointmentLetters").whereEqualTo("memberUid", uid).get()
-                .addOnSuccessListener(snapshot -> {
-                    for (DocumentSnapshot d : snapshot.getDocuments()) {
-                        addText(safe(d, "title") + "\n" + safe(d, "body"), 16, Color.BLACK);
-                    }
-                    if (snapshot.isEmpty()) addText("अजून पत्र उपलब्ध नाही.", 16, Color.DKGRAY);
-                }).addOnFailureListener(e -> toast("Letters access: Rules तपासा. " + e.getMessage()));
-        addButton("Back", this::reloadMemberProfile);
-    }       
-    
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_IMAGE && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            Uri uri = data.getData();
-            uploadPhoto(uri);
+
+            inputStream.close();
+
+            byte[] imageData = buffer.toByteArray();
+
+            String mimeType =
+                getContentResolver().getType(imageUri);
+
+            if (mimeType == null ||
+                    !mimeType.startsWith("image/")) {
+                mimeType = "image/jpeg";
+            }
+
+            String boundary =
+                "----IHRAO" + UUID.randomUUID().toString();
+
+            URL url = new URL(
+                "https://api.cloudinary.com/v1_1/"
+                + cloudinaryCloudName
+                + "/image/upload"
+            );
+
+            connection =
+                (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("POST");
+            connection.setDoOutput(true);
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(30000);
+
+            connection.setRequestProperty(
+                "Content-Type",
+                "multipart/form-data; boundary=" + boundary
+            );
+
+            OutputStream output =
+                connection.getOutputStream();
+
+            String lineEnd = "\r\n";
+
+            // UPLOAD PRESET
+            output.write((
+                "--" + boundary + lineEnd +
+                "Content-Disposition: form-data; name=\"upload_preset\"" +
+                lineEnd + lineEnd +
+                cloudinaryUploadPreset + lineEnd
+            ).getBytes("UTF-8"));
+
+            // IMAGE FILE
+            output.write((
+                "--" + boundary + lineEnd +
+                "Content-Disposition: form-data; name=\"file\"; filename=\"member.jpg\"" +
+                lineEnd +
+                "Content-Type: " + mimeType +
+                lineEnd + lineEnd
+            ).getBytes("UTF-8"));
+
+            output.write(imageData);
+
+            output.write((
+                lineEnd + "--" + boundary + "--" + lineEnd
+            ).getBytes("UTF-8"));
+
+            output.flush();
+            output.close();
+
+            int responseCode =
+                connection.getResponseCode();
+
+            InputStream responseStream =
+                responseCode >= 200 && responseCode < 300
+                ? connection.getInputStream()
+                : connection.getErrorStream();
+
+            BufferedReader reader =
+                new BufferedReader(
+                    new InputStreamReader(responseStream)
+                );
+
+            StringBuilder response =
+                new StringBuilder();
+
+            String responseLine;
+
+            while ((responseLine = reader.readLine()) != null) {
+                response.append(responseLine);
+            }
+
+            reader.close();
+
+            JSONObject json =
+                new JSONObject(response.toString());
+
+            if (responseCode >= 200 && responseCode < 300) {
+
+                String photoUrl =
+                    json.getString("secure_url");
+
+                db.collection("users")
+                    .document(uid)
+                    .update("photoUrl", photoUrl)
+                    .addOnSuccessListener(unused -> {
+
+                        toast("Photo Uploaded Successfully!");
+
+                        showMyProfile();
+
+                    })
+                    .addOnFailureListener(error -> {
+
+                        toast("Firestore Error: " +
+                            error.getMessage());
+                    });
+
+            } else {
+
+                String errorMessage =
+                    json.optJSONObject("error") != null
+                    ? json.getJSONObject("error")
+                        .optString("message")
+                    : "Upload Failed";
+
+                runOnUiThread(() ->
+                    toast(errorMessage)
+                );
+            }
+
+        } catch (Exception e) {
+
+            runOnUiThread(() ->
+                toast("Upload Error: " + e.getMessage())
+            );
+
+        } finally {
+
+            if (connection != null) {
+                connection.disconnect();
+            }
         }
+    });
+}
+        // MEMBERSHIP DETAILS
+private void showMembershipDetails() {
+
+    setup("Membership Details");
+
+    if (auth.getCurrentUser() == null) {
+        toast("Please login first");
+        showHomeScreen();
+        return;
     }
 
-private void uploadPhoto(Uri uri) {
-        if (auth.getCurrentUser() == null) { toast("Login करा."); return; }
-        toast("Photo upload सुरू आहे...");
-        String uid = auth.getCurrentUser().getUid();
-        executor.execute(() -> {
-            HttpURLConnection connection = null;
-            try {
-                String boundary = "----IHRAO" + System.currentTimeMillis();
-                URL url = new URL("https://api.cloudinary.com/v1_1/" + cloudinaryCloudName + "/image/upload");
-                connection = (HttpURLConnection) url.openConnection();
-                connection.setDoOutput(true);
-                connection.setRequestMethod("POST");
-                connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
-                DataOutputStream out = new DataOutputStream(connection.getOutputStream());
-                writeField(out, boundary, "upload_preset", cloudinaryUploadPreset);
-                out.writeBytes("--" + boundary + "\r\n");
-                out.writeBytes("Content-Disposition: form-data; name=\"file\"; filename=\"member.jpg\"\r\n");
-                out.writeBytes("Content-Type: application/octet-stream\r\n\r\n");
-                InputStream in = getContentResolver().openInputStream(uri);
-                byte[] buffer = new byte[4096];
-                int len;
-                while ((len = in.read(buffer)) != -1) out.write(buffer, 0, len);
-                in.close();
-                out.writeBytes("\r\n--" + boundary + "--\r\n");
-                out.flush();
-                out.close();
-                int response = connection.getResponseCode();
-                InputStream responseStream = response >= 200 && response < 300 ?
-                        connection.getInputStream() : connection.getErrorStream();
-                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-                byte[] b = new byte[2048];
-                while ((len = responseStream.read(b)) != -1) bytes.write(b, 0, len);
-                responseStream.close();
-                String result = new String(bytes.toByteArray(), "UTF-8");
-                if (response < 200 || response >= 300) throw new Exception("Cloudinary HTTP " + response + ": " + result);
-                org.json.JSONObject json = new org.json.JSONObject(result);
-                String imageUrl = json.getString("secure_url");
-                runOnUiThread(() -> db.collection("Members").document(uid)
-                        .update("photoUrl", imageUrl)
-                        .addOnSuccessListener(v -> { toast("Photo uploaded"); reloadMemberProfile(); })
-                        .addOnFailureListener(e -> toast("Photo saved नाही. Firestore Rules मध्ये photoUrl update परवानगी आवश्यक: " + e.getMessage())));
-            } catch (Exception e) {
-                runOnUiThread(() -> toast("Photo upload failed: " + e.getMessage()));
-            } finally {
-                if (connection != null) connection.disconnect();
+    String uid = auth.getCurrentUser().getUid();
+
+    TextView info = new TextView(this);
+    info.setText("Loading Membership Details...");
+    info.setTextSize(17);
+    info.setPadding(20, 20, 20, 20);
+
+    layout.addView(info);
+
+    db.collection("users")
+        .document(uid)
+        .get()
+        .addOnSuccessListener(doc -> {
+
+            if (doc.exists()) {
+
+                String name = doc.getString("name");
+                String membershipId = doc.getString("membershipId");
+                String membershipType = doc.getString("membershipType");
+                String status = doc.getString("status");
+                String joiningDate = doc.getString("joiningDate");
+
+                StringBuilder details = new StringBuilder();
+
+                details.append("IHRAO MEMBERSHIP\n\n");
+
+                details.append("Member Name: ")
+                    .append(name == null ? "-" : name)
+                    .append("\n\n");
+
+                details.append("Membership ID: ")
+                    .append(membershipId == null ? "-" : membershipId)
+                    .append("\n\n");
+
+                details.append("Membership Type: ")
+                    .append(membershipType == null ? "-" : membershipType)
+                    .append("\n\n");
+
+                details.append("Status: ")
+                    .append(status == null ? "-" : status)
+                    .append("\n\n");
+
+                details.append("Joining Date: ")
+                    .append(joiningDate == null ? "-" : joiningDate);
+
+                info.setText(details.toString());
+
+            } else {
+                info.setText("Membership record not found");
             }
-        });
-    }
-               
-    private void writeField(DataOutputStream out, String boundary, String name, String value) throws Exception {
-        out.writeBytes("--" + boundary + "\r\n");
-        out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n");
-        out.writeBytes(value + "\r\n");
+        })
+        .addOnFailureListener(error ->
+            info.setText("Error: " + error.getMessage())
+        );
+
+    addButton("Back", () -> showMemberDashboard());
+}
+        // MEMBER NOTIFICATIONS
+private void showNotifications() {
+
+    setup("IHRAO Notifications");
+
+    if (auth.getCurrentUser() == null) {
+        toast("Please login first");
+        showHomeScreen();
+        return;
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
-    }
-}            
-      
+    String uid = auth.getCurrentUser().getUid();
+
+    TextView loading = new TextView(this);
+    loading.setText("Loading Notifications...");
+    loading.setTextSize(16);
+    loading.setPadding(15, 20, 15, 20);
+
+    layout.addView(loading);
+
+    db.collection("users")
+        .document(uid)
+        .collection("notifications")
+        .orderBy("createdAt",
+            com.google.firebase.firestore.Query.Direction.DESCENDING)
+        .get()
+        .addOnSuccessListener(snapshot -> {
+
+            layout.removeView(loading);
+
+            if (snapshot.isEmpty()) {
+
+                TextView empty = new TextView(this);
+                empty.setText("No Notifications Available");
+                empty.setTextSize(17);
+                empty.setPadding(20, 30, 20, 30);
+
+                layout.addView(empty);
+                return;
+            }
+
+            for (DocumentSnapshot doc :
+                    snapshot.getDocuments()) {
+
+                String title = doc.getString("title");
+                String message = doc.getString("message");
+                String date = doc.getString("date");
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setPadding(20, 20, 20, 20);
+                card.setBackgroundColor(Color.LTGRAY);
+
+                TextView titleView = new TextView(this);
+                titleView.setText(
+                    title == null ? "Notification" : title
+                );
+                titleView.setTextSize(19);
+                titleView.setTextColor(Color.BLACK);
+
+                TextView messageView = new TextView(this);
+                messageView.setText(
+                    message == null ? "" : message
+                );
+                messageView.setTextSize(16);
+                messageView.setTextColor(Color.BLACK);
+
+                TextView dateView = new TextView(this);
+                dateView.setText(
+                    date == null ? "" : date
+                );
+                dateView.setTextSize(13);
+
+                card.addView(titleView);
+                card.addView(messageView);
+                card.addView(dateView);
+
+                LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(
+                        -1, -2
+                    );
+
+                params.setMargins(10, 10, 10, 10);
+
+                layout.addView(card, params);
+            }
+        })
+        .addOnFailureListener(error -> {
+            loading.setText(
+                "Error: " + error.getMessage()
+            );
+        });
+
+    addButton("Back", () -> showMemberDashboard());
+}
+       
+    
