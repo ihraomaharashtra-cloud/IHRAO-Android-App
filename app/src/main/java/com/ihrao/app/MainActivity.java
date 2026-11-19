@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.pdf.PdfDocument;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.Gravity;
@@ -25,9 +29,12 @@ import com.google.zxing.qrcode.QRCodeWriter;
 
 import java.io.DataOutputStream;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,6 +50,8 @@ public class MainActivity extends Activity {
     private String cloudinaryUploadPreset = "ihrao_members";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static final int PICK_IMAGE = 501;
+    private static final int CREATE_LETTER_PDF = 502;
+    private byte[] pendingLetterPdf;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -160,7 +169,7 @@ private void showRegistration() {
         addButton("Back", this::showHomeScreen);
     }
 
-    private void showMemberLogin() {
+private void showMemberLogin() {
         setupLayout();
         addText("MEMBER LOGIN", 24, Color.BLUE);
         EditText email = addInput("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
@@ -238,7 +247,7 @@ private void showMemberProfile(DocumentSnapshot doc) {
         return value == null ? "" : value;
     }
 
-    private void showDigitalId(DocumentSnapshot doc) {
+private void showDigitalId(DocumentSnapshot doc) {
         setupLayout();
         addText("IHRAO DIGITAL ID CARD", 24, Color.BLUE);
         addText("INDIAN HUMAN RIGHTS ASSOCIATION", 14, Color.DKGRAY);
@@ -351,7 +360,7 @@ private void showMemberProfile(DocumentSnapshot doc) {
           .addOnFailureListener(e -> toast("Approval Failed: " + e.getMessage()));
     }
 
-    private void rejectMember(String uid) {
+private void rejectMember(String uid) {
         db.collection("Members").document(uid).update("status", "rejected")
                 .addOnSuccessListener(v -> { toast("Member rejected"); showMembers(); })
                 .addOnFailureListener(e -> toast("Reject Error: " + e.getMessage()));
@@ -427,28 +436,78 @@ private void showComplaintForm() {
         addButton("Back", this::showAdminDashboard);
     }
 
-    private void showIssueLetter() {
+ private void showIssueLetter() {
         setupLayout();
         addText("ISSUE APPOINTMENT LETTER", 22, Color.BLUE);
-        EditText uid = addInput("Member UID", InputType.TYPE_CLASS_TEXT);
+        addText("नियुक्ती पत्रासाठी Approved Member निवडा", 16, Color.DKGRAY);
+        Spinner memberSpinner = new Spinner(this);
+        ArrayList<DocumentSnapshot> approvedMembers = new ArrayList<>();
+        ArrayAdapter<String> memberAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, new ArrayList<>());
+        memberAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        memberSpinner.setAdapter(memberAdapter);
+        layout.addView(memberSpinner);
+        db.collection("Members").whereEqualTo("status", "approved").get()
+                .addOnSuccessListener(members -> {
+                    approvedMembers.clear();
+                    memberAdapter.clear();
+                    for (DocumentSnapshot member : members.getDocuments()) {
+                        approvedMembers.add(member);
+                        memberAdapter.add(safe(member, "name") + " | " + safe(member, "memberId")
+                                + " | " + safe(member, "district"));
+                    }
+                    memberAdapter.notifyDataSetChanged();
+                    if (approvedMembers.isEmpty()) toast("Approved Member उपलब्ध नाहीत.");
+                })
+                .addOnFailureListener(e -> toast("Members load failed: " + e.getMessage()));
+
         EditText title = addInput("Letter / Appointment Title", InputType.TYPE_CLASS_TEXT);
         EditText body = new EditText(this);
         body.setHint("Letter मजकूर");
-        body.setMinLines(5);
+        body.setMinLines(6);
         body.setGravity(Gravity.TOP);
+        body.setTextSize(16);
         layout.addView(body);
+
         addButton("Issue Letter", () -> {
-            if (text(uid).isEmpty() || text(title).isEmpty() || body.getText().toString().trim().isEmpty()) {
-                toast("सर्व माहिती भरा."); return;
+            String letterTitle = text(title);
+            String letterBody = body.getText().toString().trim();
+            int selected = memberSpinner.getSelectedItemPosition();
+            if (approvedMembers.isEmpty() || selected < 0 || selected >= approvedMembers.size()
+                    || letterTitle.isEmpty() || letterBody.isEmpty()) {
+                toast("Member निवडा आणि Title व Letter मजकूर भरा.");
+                return;
             }
-            Map<String, Object> data = new HashMap<>();
-            data.put("memberUid", text(uid));
-            data.put("title", text(title));
-            data.put("body", body.getText().toString().trim());
-            data.put("createdAt", FieldValue.serverTimestamp());
-            data.put("issuedBy", auth.getCurrentUser() == null ? "" : auth.getCurrentUser().getUid());
+            if (auth.getCurrentUser() == null) {
+                toast("Admin login आवश्यक आहे.");
+                return;
+            }
+
+            DocumentSnapshot member = approvedMembers.get(selected);
+            String memberUid = member.getId();
+            if (!"approved".equals(member.getString("status"))) {
+                toast("फक्त Approved Member साठी पत्र देता येईल.");
+                return;
+            }
+
+                        Map<String, Object> data = new HashMap<>();
+                        data.put("memberUid", memberUid);
+                        data.put("memberName", safe(member, "name"));
+                        data.put("memberId", safe(member, "memberId"));
+                        data.put("designation", safe(member, "designation"));
+                        data.put("district", safe(member, "district"));
+                        data.put("title", letterTitle);
+                        data.put("body", letterBody);
+                        data.put("createdAt", FieldValue.serverTimestamp());
+                        data.put("letterDate", new java.text.SimpleDateFormat(
+                                "dd-MM-yyyy", java.util.Locale.getDefault()).format(new java.util.Date()));
+                        data.put("issuedBy", auth.getCurrentUser().getUid());
+
             db.collection("AppointmentLetters").add(data)
-                    .addOnSuccessListener(r -> toast("Appointment Letter issued"))
+                    .addOnSuccessListener(ref -> {
+                        toast("Appointment Letter यशस्वीरित्या जारी झाले.");
+                        showAdminDashboard();
+                    })
                     .addOnFailureListener(e -> toast("Letter failed: " + e.getMessage()));
         });
         addButton("Back", this::showAdminDashboard);
@@ -457,14 +516,158 @@ private void showComplaintForm() {
     private void showMyLetters(String uid) {
         setupLayout();
         addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
-        db.collection("AppointmentLetters").whereEqualTo("memberUid", uid).get()
+        TextView loading = new TextView(this);
+        loading.setText("पत्रे लोड होत आहेत...");
+        loading.setTextSize(16);
+        layout.addView(loading);
+
+    db.collection("AppointmentLetters").whereEqualTo("memberUid", uid).get()
                 .addOnSuccessListener(snapshot -> {
-                    for (DocumentSnapshot d : snapshot.getDocuments()) {
-                        addText(safe(d, "title") + "\n" + safe(d, "body"), 16, Color.BLACK);
+                    layout.removeView(loading);
+                    if (snapshot.isEmpty()) {
+                        addText("अजून Appointment Letter उपलब्ध नाही.", 16, Color.DKGRAY);
                     }
-                    if (snapshot.isEmpty()) addText("अजून पत्र उपलब्ध नाही.", 16, Color.DKGRAY);
-                }).addOnFailureListener(e -> toast("Letters access: Rules तपासा. " + e.getMessage()));
+                    for (DocumentSnapshot d : snapshot.getDocuments()) {
+                        LinearLayout card = new LinearLayout(this);
+                        card.setOrientation(LinearLayout.VERTICAL);
+                        card.setPadding(16, 12, 16, 12);
+                        card.setBackgroundColor(Color.rgb(235, 240, 250));
+
+                        TextView heading = new TextView(this);
+                        heading.setText(safe(d, "title"));
+                        heading.setTextSize(18);
+                        heading.setTextColor(Color.BLACK);
+
+                        TextView details = new TextView(this);
+                        details.setText("पद: " + safe(d, "designation")
+                                + "\nजिल्हा: " + safe(d, "district")
+                                + "\nदिनांक: " + safe(d, "letterDate"));
+                        details.setTextSize(15);
+                        details.setTextColor(Color.DKGRAY);
+
+                        card.addView(heading);
+                        card.addView(details);
+                        layout.addView(card);
+                        addButton("VIEW / DOWNLOAD PDF", () -> createAndSaveLetterPdf(d));
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    loading.setText("Letters load failed: " + e.getMessage());
+                    toast("Letters access: Firestore Rules तपासा. " + e.getMessage());
+                });
         addButton("Back", this::reloadMemberProfile);
+    }
+
+    private void createAndSaveLetterPdf(DocumentSnapshot letter) {
+        try {
+            pendingLetterPdf = buildAppointmentPdf(letter);
+            String safeTitle = safe(letter, "title").replaceAll("[^a-zA-Z0-9_-]", "_");
+            if (safeTitle.isEmpty()) safeTitle = "Appointment_Letter";
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/pdf");
+            intent.putExtra(Intent.EXTRA_TITLE, safeTitle + ".pdf");
+            startActivityForResult(intent, CREATE_LETTER_PDF);
+        } catch (Exception e) {
+            pendingLetterPdf = null;
+            toast("PDF तयार करता आला नाही: " + e.getMessage());
+        }
+    }
+
+    private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
+        PdfDocument pdf = new PdfDocument();
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        linePaint.setStrokeWidth(2);
+        linePaint.setColor(Color.DKGRAY);
+
+        final int pageWidth = 595;
+        final int pageHeight = 842;
+        final int margin = 48;
+        PdfDocument.Page page = pdf.startPage(
+                new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create());
+        Canvas canvas = page.getCanvas();
+        int y = 65;
+
+        paint.setColor(Color.BLUE);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(22);
+        canvas.drawText("INDIAN HUMAN RIGHTS ASSOCIATION", margin, y, paint);
+        y += 28;
+
+        paint.setColor(Color.DKGRAY);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(11);
+        canvas.drawText("IHRAO", margin, y, paint);
+        y += 22;
+        canvas.drawLine(margin, y, pageWidth - margin, y, linePaint);
+        y += 38;
+
+    paint.setColor(Color.BLACK);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(19);
+        canvas.drawText("APPOINTMENT LETTER", margin, y, paint);
+        y += 38;
+
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(13);
+        y = drawPdfWrapped(canvas, "Date: " + safe(letter, "letterDate"), margin, y, paint, pageWidth - 2 * margin);
+        y += 12;
+        y = drawPdfWrapped(canvas, "To, " + safe(letter, "memberName"), margin, y, paint, pageWidth - 2 * margin);
+        y = drawPdfWrapped(canvas, "Member ID: " + safe(letter, "memberId"), margin, y, paint, pageWidth - 2 * margin);
+        y = drawPdfWrapped(canvas, "Designation: " + safe(letter, "designation"), margin, y, paint, pageWidth - 2 * margin);
+        y = drawPdfWrapped(canvas, "District: " + safe(letter, "district"), margin, y, paint, pageWidth - 2 * margin);
+        y += 24;
+
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(16);
+        y = drawPdfWrapped(canvas, safe(letter, "title"), margin, y, paint, pageWidth - 2 * margin);
+        y += 16;
+
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(13);
+        y = drawPdfWrapped(canvas, safe(letter, "body"), margin, y, paint, pageWidth - 2 * margin);
+        y += 55;
+
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(13);
+        canvas.drawText("Authorized Signatory", pageWidth - margin - 150, y, paint);
+        y += 18;
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(11);
+        canvas.drawText("Signature / Official Seal", pageWidth - margin - 150, y, paint);
+
+        canvas.drawLine(margin, pageHeight - 55, pageWidth - margin, pageHeight - 55, linePaint);
+        paint.setTextSize(9);
+        paint.setColor(Color.GRAY);
+        canvas.drawText("Electronically generated by the IHRAO application.", margin, pageHeight - 35, paint);
+
+        pdf.finishPage(page);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        pdf.writeTo(output);
+        pdf.close();
+        return output.toByteArray();
+    }
+
+    private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
+        if (value == null || value.trim().isEmpty()) return y + 20;
+        String[] paragraphs = value.split("\\n");
+        for (String paragraph : paragraphs) {
+            String remaining = paragraph;
+            if (remaining.isEmpty()) {
+                y += 18;
+                continue;
+            }
+            while (!remaining.isEmpty()) {
+                int count = remaining.length();
+                while (count > 1 && paint.measureText(remaining.substring(0, count)) > maxWidth) count--;
+                canvas.drawText(remaining.substring(0, count), x, y, paint);
+                y += 20;
+                remaining = remaining.substring(count).trim();
+                if (y > 745) break;
+            }
+        }
+        return y;
     }
 
 // MEMBER: UPDATE PROFILE
@@ -601,7 +804,7 @@ private void showComplaintForm() {
         addButton("Back", this::reloadMemberProfile);
     }
 
-    // ADMIN: SEND NOTIFICATION TO ALL MEMBERS
+ // ADMIN: SEND NOTIFICATION TO ALL MEMBERS
     private void showAdminNotificationScreen() {
         if (auth.getCurrentUser() == null) {
             toast("Admin login आवश्यक आहे.");
@@ -681,10 +884,36 @@ private void showComplaintForm() {
         if (requestCode == PICK_IMAGE && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri uri = data.getData();
             uploadPhoto(uri);
+            return;
+        }
+
+        if (requestCode == CREATE_LETTER_PDF) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingLetterPdf != null) {
+                Uri uri = data.getData();
+                try {
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new Exception("PDF file उघडता आली नाही.");
+                        out.write(pendingLetterPdf);
+                        out.flush();
+                    }
+                    toast("PDF सेव्ह झाली.");
+                    Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+                    viewIntent.setDataAndType(uri, "application/pdf");
+                    viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try {
+                        startActivity(viewIntent);
+                    } catch (Exception noViewer) {
+                        toast("PDF सेव्ह झाली. ती Files app मधून उघडा.");
+                    }
+                } catch (Exception e) {
+                    toast("PDF save failed: " + e.getMessage());
+                }
+            }
+            pendingLetterPdf = null;
         }
     }
 
-    private void uploadPhoto(Uri uri) {
+private void uploadPhoto(Uri uri) {
         if (auth.getCurrentUser() == null) { toast("Login करा."); return; }
         toast("Photo upload सुरू आहे...");
         String uid = auth.getCurrentUser().getUid();
