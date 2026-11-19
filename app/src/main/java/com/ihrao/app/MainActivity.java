@@ -2014,3 +2014,9 @@ private void writeField(DataOutputStream out, String boundary, String name, Stri
         out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n");
         out.writeBytes(value + "\r\n");
     }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
+    }
+}
