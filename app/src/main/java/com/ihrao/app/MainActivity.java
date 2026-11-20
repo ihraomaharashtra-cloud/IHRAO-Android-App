@@ -560,135 +560,226 @@ private void showComplaintForm() {
                 });
         addButton("Back", this::reloadMemberProfile);
     }
+private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
 
-    private void createAndSaveLetterPdf(DocumentSnapshot letter) {
-        try {
-            pendingLetterPdf = buildAppointmentPdf(letter);
-            String safeTitle = safe(letter, "title").replaceAll("[^a-zA-Z0-9_-]", "_");
-            if (safeTitle.isEmpty()) safeTitle = "Appointment_Letter";
-            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/pdf");
-            intent.putExtra(Intent.EXTRA_TITLE, safeTitle + ".pdf");
-            startActivityForResult(intent, CREATE_LETTER_PDF);
-        } catch (Exception e) {
-            pendingLetterPdf = null;
-            toast("PDF तयार करता आला नाही: " + e.getMessage());
-        }
+    PdfDocument pdf = new PdfDocument();
+    Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    linePaint.setStrokeWidth(1.5f);
+    linePaint.setColor(Color.rgb(30, 90, 160));
+
+    final int pageWidth = 595;
+    final int pageHeight = 842;
+    final int margin = 42;
+
+    PdfDocument.Page page = pdf.startPage(
+            new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create());
+
+    Canvas canvas = page.getCanvas();
+
+    // IHRAO LOGO
+    Bitmap logo = BitmapFactory.decodeResource(
+            getResources(), R.drawable.ihrao_logo);
+
+    if (logo != null) {
+        canvas.drawBitmap(
+                logo, null,
+                new android.graphics.Rect(35, 20, 105, 90), paint);
+        logo.recycle();
     }
 
-private Bitmap decodeEmbeddedImage(String base64) {
-        try {
-            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
-            return android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        } catch (Exception e) {
-            return null;
-        }
+    // ISO LOGO
+    Bitmap isoLogo = BitmapFactory.decodeResource(
+            getResources(), R.drawable.iso_logo);
+
+    if (isoLogo != null) {
+        canvas.drawBitmap(
+                isoLogo, null,
+                new android.graphics.Rect(490, 20, 560, 90), paint);
+        isoLogo.recycle();
     }
 
-    private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
-        PdfDocument pdf = new PdfDocument();
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        linePaint.setStrokeWidth(1.5f);
-        linePaint.setColor(Color.rgb(30, 90, 160));
+    int y = 35;
 
-        final int pageWidth = 595;
-        final int pageHeight = 842;
-        final int margin = 42;
-        PdfDocument.Page page = pdf.startPage(
-                new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create());
-        Canvas canvas = page.getCanvas();
+    paint.setTextAlign(Paint.Align.CENTER);
+    paint.setColor(Color.rgb(0, 70, 130));
+    paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+    paint.setTextSize(15);
 
-        // Organisation logo
-       Bitmap logo = BitmapFactory.decodeResource(
-        getResources(),
-        R.drawable.ihrao_logo
-);
-        if (logo != null) {
-            android.graphics.Rect logoRect = new android.graphics.Rect(250, 22, 345, 117);
-            canvas.drawBitmap(logo, null, logoRect, paint);
-            logo.recycle();
-        }
+    canvas.drawText("INTERNATIONAL HUMAN RIGHTS", 297, y, paint);
+    y += 20;
 
-        int y = 137;
-        paint.setColor(Color.rgb(0, 91, 170));
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        paint.setTextSize(16);
-        paint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText("INTERNATIONAL HUMAN RIGHTS", pageWidth / 2f, y, paint);
-        y += 21;
-        canvas.drawText("AMBASSADORS ORGANISATION", pageWidth / 2f, y, paint);
-        y += 18;
+    canvas.drawText("AMBASSADORS ORGANISATION", 297, y, paint);
+    y += 17;
 
-        paint.setColor(Color.DKGRAY);
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        paint.setTextSize(9);
-        canvas.drawText("Ministry of Corporate Affairs, Government of India", pageWidth / 2f, y, paint);
-        paint.setTextAlign(Paint.Align.LEFT);
-        y += 16;
-        canvas.drawLine(margin, y, pageWidth - margin, y, linePaint);
-        y += 32;
+    paint.setTextSize(9);
+    paint.setColor(Color.DKGRAY);
+    paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
 
-        paint.setColor(Color.BLACK);
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        paint.setTextSize(19);
-        canvas.drawText("APPOINTMENT LETTER", margin, y, paint);
-        y += 34;
+    canvas.drawText("Associate with United Nation", 297, y, paint);
+    y += 13;
 
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        paint.setTextSize(12);
-        y = drawPdfWrapped(canvas, "Date: " + safe(letter, "letterDate"), margin, y, paint, pageWidth - 2 * margin);
-        y += 8;
-        y = drawPdfWrapped(canvas, "To, " + safe(letter, "memberName"), margin, y, paint, pageWidth - 2 * margin);
-        y = drawPdfWrapped(canvas, "Member ID: " + safe(letter, "memberId"), margin, y, paint, pageWidth - 2 * margin);
-        y = drawPdfWrapped(canvas, "Designation: " + safe(letter, "designation"), margin, y, paint, pageWidth - 2 * margin);
-        y = drawPdfWrapped(canvas, "District: " + safe(letter, "district"), margin, y, paint, pageWidth - 2 * margin);
-        y += 18;
+    canvas.drawText("ISO - 9001:2015", 297, y, paint);
+    y += 13;
 
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        paint.setTextSize(15);
-        y = drawPdfWrapped(canvas, safe(letter, "title"), margin, y, paint, pageWidth - 2 * margin);
-        y += 12;
+    canvas.drawText("NITI Unique ID: MH/2021/0276204", 297, y, paint);
+    y += 12;
 
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        paint.setTextSize(12);
-        y = drawPdfWrapped(canvas, safe(letter, "body"), margin, y, paint, pageWidth - 2 * margin);
+    canvas.drawText("MCA Reg. No.: U85300PN2020NPL196631", 297, y, paint);
+    y += 12;
 
-        // Authorised signatory block
-        int signY = Math.max(y + 22, 650);
-        signY = Math.min(signY, 690);
-        int signX = pageWidth - margin - 165;
+    canvas.drawText("Social Justice Unique ID: AACCW8260H", 297, y, paint);
+    y += 12;
+
+    canvas.drawText("International President: DR. AVINASH D. SAKUNDE", 297, y, paint);
+    y += 12;
+
+    canvas.drawText("Email: avinashsakunde@gmail.com", 297, y, paint);
+
+    paint.setTextAlign(Paint.Align.LEFT);
+
+    y += 18;
+    canvas.drawLine(margin, y, pageWidth - margin, y, linePaint);
+    y += 30;
+
+    // APPOINTMENT LETTER TITLE
+    paint.setColor(Color.rgb(0, 70, 130));
+    paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+    paint.setTextSize(19);
+
+    canvas.drawText("APPOINTMENT LETTER", margin, y, paint);
+    y += 32;
+
+    // MEMBER DETAILS
+    paint.setColor(Color.BLACK);
+    paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+    paint.setTextSize(12);
+
+    y = drawPdfWrapped(canvas,
+            "Date: " + safe(letter, "letterDate"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    y += 8;
+
+    y = drawPdfWrapped(canvas,
+            "To, " + safe(letter, "memberName"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    y = drawPdfWrapped(canvas,
+            "Member ID: " + safe(letter, "memberId"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    y = drawPdfWrapped(canvas,
+            "Designation: " + safe(letter, "designation"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    y = drawPdfWrapped(canvas,
+            "District: " + safe(letter, "district"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    y += 18;
+
+    // LETTER SUBJECT
+    paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+    paint.setTextSize(15);
+
+    y = drawPdfWrapped(canvas,
+            safe(letter, "title"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    y += 12;
+
+    // LETTER BODY
+    paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+    paint.setTextSize(12);
+
+    y = drawPdfWrapped(canvas,
+            safe(letter, "body"),
+            margin, y, paint, pageWidth - 2 * margin);
+
+    // THREE AUTHORISED SIGNATORIES
+    int signY = Math.max(y + 25, 650);
+    signY = Math.min(signY, 680);
+
+    int[] signatureResources = {
+            R.drawable.satish_signature,
+            R.drawable.afsar_signature,
+            R.drawable.avinash_signature
+    };
+
+    String[] names = {
+            "Dr. Satish Kelshikar",
+            "Dr. Afsar Chand Qureshi",
+            "Dr. Avinash D. Sakunde"
+    };
+
+    String[] designations = {
+            "National President YW",
+            "National President India",
+            "International President"
+    };
+
+    int columnWidth = 170;
+
+    for (int i = 0; i < 3; i++) {
+
+        int centerX = 42 + (i * 170) + 85;
+
         Bitmap signature = BitmapFactory.decodeResource(
-        getResources(),
-        R.drawable.sachinsign
-);
+                getResources(), signatureResources[i]);
+
         if (signature != null) {
             android.graphics.Rect signatureRect =
-                    new android.graphics.Rect(signX + 5, signY, signX + 145, signY + 65);
+                    new android.graphics.Rect(
+                            centerX - 65,
+                            signY,
+                            centerX + 65,
+                            signY + 45);
+
             canvas.drawBitmap(signature, null, signatureRect, paint);
             signature.recycle();
         }
 
-    paint.setColor(Color.BLACK);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setColor(Color.BLACK);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        paint.setTextSize(11);
-        canvas.drawText("Sachin Haribhau Magar", signX, signY + 78, paint);
+        paint.setTextSize(9);
+
+        canvas.drawText(names[i], centerX, signY + 58, paint);
+
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        paint.setTextSize(10);
-        canvas.drawText("National President", signX, signY + 94, paint);
-        canvas.drawText("IHRAO", signX, signY + 108, paint);
-
-        canvas.drawLine(margin, pageHeight - 55, pageWidth - margin, pageHeight - 55, linePaint);
         paint.setTextSize(8);
-        paint.setColor(Color.GRAY);
-        canvas.drawText("Electronically generated by the IHRAO application.", margin, pageHeight - 35, paint);
+canvas.drawText(designations[i], centerX, signY + 72, paint);
 
-        pdf.finishPage(page);
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        pdf.writeTo(output);
-        pdf.close();
-        return output.toByteArray();
+        canvas.drawText("IHRAO", centerX, signY + 85, paint);
+    }
+
+    paint.setTextAlign(Paint.Align.LEFT);
+
+    // FOOTER
+    canvas.drawLine(
+            margin, pageHeight - 55,
+            pageWidth - margin, pageHeight - 55,
+            linePaint);
+
+    paint.setTextSize(8);
+    paint.setColor(Color.GRAY);
+
+    canvas.drawText(
+            "Electronically generated by the IHRAO application.",
+            margin, pageHeight - 35, paint);
+
+    pdf.finishPage(page);
+
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+    pdf.writeTo(output);
+    pdf.close();
+
+    return output.toByteArray();
+}
+}
     }
 
     private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
