@@ -779,8 +779,6 @@ canvas.drawText(designations[i], centerX, signY + 72, paint);
 
     return output.toByteArray();
 }
-}
-    }
 
     private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
         if (value == null || value.trim().isEmpty()) return y + 20;
