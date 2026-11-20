@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     private static final int CREATE_LETTER_PDF = 502;
     private byte[] pendingLetterPdf;
 
-  private static final String IHRAO_LOGO_BASE64 =
+ 
             "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIj" +
             "JSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk" +
             "JCQkJCQkJCT/wAARCADwAPADASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAAAAYFBwMECAIBCf/EAFIQAAEDAwIDBAYFBwcI" +
@@ -1612,7 +1612,10 @@ private Bitmap decodeEmbeddedImage(String base64) {
         Canvas canvas = page.getCanvas();
 
         // Organisation logo
-        Bitmap logo = decodeEmbeddedImage(IHRAO_LOGO_BASE64);
+       Bitmap logo = BitmapFactory.decodeResource(
+        getResources(),
+        R.drawable.ihrao_logo
+);
         if (logo != null) {
             android.graphics.Rect logoRect = new android.graphics.Rect(250, 22, 345, 117);
             canvas.drawBitmap(logo, null, logoRect, paint);
