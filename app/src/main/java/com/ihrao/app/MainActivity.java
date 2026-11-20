@@ -39,7 +39,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
+import android.graphics.BitmapFactory;
 public class MainActivity extends Activity {
 
     private LinearLayout layout;
@@ -1667,7 +1667,10 @@ private Bitmap decodeEmbeddedImage(String base64) {
         int signY = Math.max(y + 22, 650);
         signY = Math.min(signY, 690);
         int signX = pageWidth - margin - 165;
-        Bitmap signature = decodeEmbeddedImage(PRESIDENT_SIGNATURE_BASE64);
+        Bitmap signature = BitmapFactory.decodeResource(
+        getResources(),
+        R.drawable.sachinsign
+);
         if (signature != null) {
             android.graphics.Rect signatureRect =
                     new android.graphics.Rect(signX + 5, signY, signX + 145, signY + 65);
