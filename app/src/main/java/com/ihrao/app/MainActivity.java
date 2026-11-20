@@ -561,7 +561,44 @@ private void showComplaintForm() {
         addButton("Back", this::reloadMemberProfile);
     }
 private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
+private void createAndSaveLetterPdf(DocumentSnapshot letter) {
+    try {
+        byte[] pdfBytes = buildAppointmentPdf(letter);
 
+        String fileName = "IHRAO_Appointment_" +
+                safe(letter, "memberId") + ".pdf";
+
+        android.content.ContentValues values =
+                new android.content.ContentValues();
+
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+        values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                android.os.Environment.DIRECTORY_DOWNLOADS);
+
+        android.net.Uri uri = getContentResolver().insert(
+                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+
+        if (uri == null) {
+            toast("PDF save failed.");
+            return;
+        }
+
+        java.io.OutputStream output = getContentResolver().openOutputStream(uri);
+        if (output == null) {
+            toast("PDF output failed.");
+            return;
+        }
+
+        output.write(pdfBytes);
+        output.close();
+
+        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
+
+    } catch (Exception e) {
+        toast("PDF Error: " + e.getMessage());
+    }
+}
     PdfDocument pdf = new PdfDocument();
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
