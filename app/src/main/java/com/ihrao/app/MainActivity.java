@@ -328,9 +328,9 @@ public class MainActivity extends Activity {
             "qjgLD5Pe3KMEKDGp0ZEaIw2wwgYS22kJSPhrPo0aGJJNTBYAAoINGjRrkdg0aNGpEg0aNGpEg0aNGpEg0aNGpEg0aNGpEg0aNGpE" +
             "g0aNGpEg0YGjRqRI+KQlYwpIUPAjOtN6hUqTntqZCcz+mwk/w1u6NWSopyMVUhKvuFYiDZ9uk5NCpn92R/hr23a1BZOW6LTUnyjI" +
             "/wANSmjV9+5/I+cZ/TtD/EeQjCzCix9mYzLX9RAH7tZsaNGsySbmNQALCDRo0a5HYNGjRqRINGjRqRINGjRqRINGjRqRINGjRqRI" +
-            "/9k=";
+           
 
- private static final String PRESIDENT_SIGNATURE_BASE64 =
+  
             "iVBORw0KGgoAAAANSUhEUgAAARcAAACWCAYAAAD0SMwdAADWlklEQVR42uy9Z7xd1X0m/Ky1dj+9n3P7vWoIBEjogoRouoAAY8dx" +
             "4jGxJ71nMnkzJe9MZlLGJomTdzLJJDOZSe/Vo4wdtwiQBFeAEBJcIYH6lXR7O73uvvda7wchDBg72MGJsfX8fveDtnZZZ629n/Xv" +
             "f4JruIZ/JuybnlaVmrhZjboX77rppubX2/geO/zK7ZSJJIMEBnpu4vbNc291nhCCHDy68GNg7OKe2wYOXlvZK6DXpuAa/rmQrNWo" +
