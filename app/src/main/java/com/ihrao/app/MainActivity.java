@@ -54,9 +54,9 @@ public class MainActivity extends Activity {
     private static final int CREATE_LETTER_PDF = 502;
     private byte[] pendingLetterPdf;
 
-            
 
-    @Override
+
+@Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         auth = FirebaseAuth.getInstance();
@@ -126,7 +126,7 @@ private void addText(String value, int size, int color) {
         addButton("भाषा / Language", this::showLanguage);
     }
 
-    private void showLanguage() {
+private void showLanguage() {
         setupLayout();
         addText("Select Language", 24, Color.BLUE);
         addButton("मराठी", () -> { selectedLanguage = "mr"; showHomeScreen(); });
@@ -278,7 +278,7 @@ private void showDigitalId(DocumentSnapshot doc) {
         addButton("Back to Profile", () -> reloadMemberProfile());
     }
 
- private void reloadMemberProfile() {
+private void reloadMemberProfile() {
         if (auth.getCurrentUser() == null) { showHomeScreen(); return; }
         db.collection("Members").document(auth.getCurrentUser().getUid()).get()
                 .addOnSuccessListener(this::showMemberProfile)
@@ -296,7 +296,7 @@ private void showDigitalId(DocumentSnapshot doc) {
         addButton("Logout", () -> { auth.signOut(); currentRole = "member"; showHomeScreen(); });
     }
 
-    private void showMembers() {
+ private void showMembers() {
         setupLayout();
         addText("MEMBER MANAGEMENT", 23, Color.BLUE);
         if (!"super_admin".equals(currentRole)) {
@@ -427,7 +427,7 @@ private void showComplaintForm() {
         addButton("Back", this::reloadMemberProfile);
     }
 
-    private void showAllComplaints() {
+ private void showAllComplaints() {
         setupLayout();
         addText("ALL COMPLAINTS", 23, Color.BLUE);
         db.collection("Complaints").get().addOnSuccessListener(snapshot -> {
@@ -516,7 +516,7 @@ private void showComplaintForm() {
         addButton("Back", this::showAdminDashboard);
     }
 
-    private void showMyLetters(String uid) {
+ private void showMyLetters(String uid) {
         setupLayout();
         addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
         TextView loading = new TextView(this);
@@ -560,24 +560,6 @@ private void showComplaintForm() {
                 });
         addButton("Back", this::reloadMemberProfile);
     }
-private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
-
-
-        java.io.OutputStream output = getContentResolver().openOutputStream(uri);
-        if (output == null) {
-            toast("PDF output failed.");
-            return;
-        }
-
-        output.write(pdfBytes);
-        output.close();
-
-        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
-
-    } catch (Exception e) {
-        toast("PDF Error: " + e.getMessage());
-    }
-}
 private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
     PdfDocument pdf = new PdfDocument();
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -656,7 +638,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
 
     paint.setTextAlign(Paint.Align.LEFT);
 
-    y += 18;
+     y += 18;
     canvas.drawLine(margin, y, pageWidth - margin, y, linePaint);
     y += 30;
 
@@ -811,10 +793,10 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
         values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
                 android.os.Environment.DIRECTORY_DOWNLOADS);
 
-        android.net.Uri uri = getContentResolver().insert(
+    android.net.Uri uri = getContentResolver().insert(
                 android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
 
-              if (uri == null) {
+        if (uri == null) {
             toast("PDF save failed.");
             return;
         }
@@ -827,7 +809,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
             return;
         }
 
-        output.write(pdfBytes);
+     output.write(pdfBytes);
         output.close();
 
         toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
@@ -836,21 +818,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
         toast("PDF Error: " + e.getMessage());
     }
 }
-        output.write(pdfBytes);
-        output.close();
 
-        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
-
-    } catch (Exception e) {
-        toast("PDF Error: " + e.getMessage());
-    }
-}
-toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
-
-    } catch (Exception e) {
-        toast("PDF Error: " + e.getMessage());
-    }
-}
 private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
         if (value == null || value.trim().isEmpty()) return y + 20;
         String[] paragraphs = value.split("\\n");
@@ -870,7 +838,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
             }
         }
         return y;
-    }
+    }    
 
 // MEMBER: UPDATE PROFILE
     private void showUpdateProfile() {
@@ -878,27 +846,8 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
             toast("Login करा.");
             showHomeScreen();
             return;
-            
-             }
         }
 
-        java.io.OutputStream output =
-                getContentResolver().openOutputStream(uri);
-
-        if (output == null) {
-            toast("PDF output failed.");
-            return;
-        }
-
-        output.write(pdfBytes);
-        output.close();
-
-        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
-
-    } catch (Exception e) {
-        toast("PDF Error: " + e.getMessage());
-    }
-}
         setupLayout();
         addText("UPDATE MEMBER PROFILE", 23, Color.BLUE);
         String uid = auth.getCurrentUser().getUid();
@@ -935,7 +884,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
         addButton("Back", this::reloadMemberProfile);
     }
 
-    // MEMBER: MEMBERSHIP DETAILS
+// MEMBER: MEMBERSHIP DETAILS
     private void showMembershipDetails() {
         if (auth.getCurrentUser() == null) {
             toast("Login करा.");
@@ -977,7 +926,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
             showHomeScreen();
             return;
         }
-         setupLayout();
+        setupLayout();
         addText("IHRAO NOTIFICATIONS", 23, Color.BLUE);
         String uid = auth.getCurrentUser().getUid();
         TextView loading = new TextView(this);
@@ -1020,7 +969,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
                         params.setMargins(0, 8, 0, 8);
                         layout.addView(card, params);
                     }
-                })
+                      })
                 .addOnFailureListener(e -> loading.setText("Notifications load failed: " + e.getMessage()));
         addButton("Back", this::reloadMemberProfile);
     }
@@ -1074,7 +1023,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
         addButton("Back", this::showAdminDashboard);
     }
 
- private void sendNotificationBatches(java.util.List<DocumentSnapshot> members,
+private void sendNotificationBatches(java.util.List<DocumentSnapshot> members,
                                          String title, String message, String date, int startIndex) {
         if (startIndex >= members.size()) {
             toast("सर्व सदस्यांना सूचना पाठवली.");
