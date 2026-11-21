@@ -561,28 +561,7 @@ private void showComplaintForm() {
         addButton("Back", this::reloadMemberProfile);
     }
 private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
-private void createAndSaveLetterPdf(DocumentSnapshot letter) {
-    try {
-        byte[] pdfBytes = buildAppointmentPdf(letter);
 
-        String fileName = "IHRAO_Appointment_" +
-                safe(letter, "memberId") + ".pdf";
-
-        android.content.ContentValues values =
-                new android.content.ContentValues();
-
-        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
-        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
-        values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
-                android.os.Environment.DIRECTORY_DOWNLOADS);
-
-        android.net.Uri uri = getContentResolver().insert(
-                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-
-        if (uri == null) {
-            toast("PDF save failed.");
-            return;
-        }
 
         java.io.OutputStream output = getContentResolver().openOutputStream(uri);
         if (output == null) {
@@ -816,8 +795,30 @@ canvas.drawText(designations[i], centerX, signY + 72, paint);
 
     return output.toByteArray();
 }
+private void createAndSaveLetterPdf(DocumentSnapshot letter) {
+    try {
+        byte[] pdfBytes = buildAppointmentPdf(letter);
 
-    private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
+        String fileName = "IHRAO_Appointment_" +
+                safe(letter, "memberId") + ".pdf";
+
+        android.content.ContentValues values =
+                new android.content.ContentValues();
+
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+        values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                android.os.Environment.DIRECTORY_DOWNLOADS);
+
+        android.net.Uri uri = getContentResolver().insert(
+                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+
+        if (uri == null) {
+            toast("PDF save failed.");
+            return;
+        }
+
+        private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
         if (value == null || value.trim().isEmpty()) return y + 20;
         String[] paragraphs = value.split("\\n");
         for (String paragraph : paragraphs) {
