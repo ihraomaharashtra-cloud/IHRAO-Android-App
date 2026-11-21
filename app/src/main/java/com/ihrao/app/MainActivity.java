@@ -279,15 +279,13 @@ private void showDigitalId(DocumentSnapshot doc) {
             card.addView(logoView);
         }
 
+            
         addIdCardText(card,
                 "INTERNATIONAL HUMAN RIGHTS",
-                      addIdCardText(card,
-        "INTERNATIONAL HUMAN RIGHTS",
-        16, Color.rgb(0, 70, 130), true);
+                16, Color.rgb(0, 70, 130), true);
 
-addIdCardText(card,
-        "AMBASSADORS ORGANISATION",
-        16, Color.rgb(0, 70, 130), true);
+        addIdCardText(card,
+                "AMBASSADORS ORGANISATION",
                 16, Color.rgb(0, 70, 130), true);
 
         addIdCardText(card,
