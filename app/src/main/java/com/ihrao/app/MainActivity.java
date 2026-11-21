@@ -578,6 +578,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
         toast("PDF Error: " + e.getMessage());
     }
 }
+private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
     PdfDocument pdf = new PdfDocument();
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -813,12 +814,44 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
         android.net.Uri uri = getContentResolver().insert(
                 android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
 
-        if (uri == null) {
+              if (uri == null) {
             toast("PDF save failed.");
             return;
         }
 
-        private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
+        java.io.OutputStream output =
+                getContentResolver().openOutputStream(uri);
+
+        if (output == null) {
+            toast("PDF output failed.");
+            return;
+        }
+
+        output.write(pdfBytes);
+        output.close();
+
+        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
+
+    } catch (Exception e) {
+        toast("PDF Error: " + e.getMessage());
+    }
+}
+        output.write(pdfBytes);
+        output.close();
+
+        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
+
+    } catch (Exception e) {
+        toast("PDF Error: " + e.getMessage());
+    }
+}
+toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
+
+    } catch (Exception e) {
+        toast("PDF Error: " + e.getMessage());
+    }
+}
+private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
         if (value == null || value.trim().isEmpty()) return y + 20;
         String[] paragraphs = value.split("\\n");
         for (String paragraph : paragraphs) {
@@ -845,8 +878,27 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
             toast("Login करा.");
             showHomeScreen();
             return;
+            
              }
+        }
 
+        java.io.OutputStream output =
+                getContentResolver().openOutputStream(uri);
+
+        if (output == null) {
+            toast("PDF output failed.");
+            return;
+        }
+
+        output.write(pdfBytes);
+        output.close();
+
+        toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
+
+    } catch (Exception e) {
+        toast("PDF Error: " + e.getMessage());
+    }
+}
         setupLayout();
         addText("UPDATE MEMBER PROFILE", 23, Color.BLUE);
         String uid = auth.getCurrentUser().getUid();
