@@ -42,7 +42,7 @@ import java.util.concurrent.Executors;
 import android.graphics.BitmapFactory;
 public class MainActivity extends Activity {
 
-    private LinearLayout layout;
+private LinearLayout layout;
     private FirebaseAuth auth;
     private FirebaseFirestore db;
     private String currentRole = "member";
@@ -94,7 +94,7 @@ private void addText(String value, int size, int color) {
         return e;
     }
 
-    private void addButton(String title, Runnable action) {
+private void addButton(String title, Runnable action) {
         Button b = new Button(this);
         b.setText(title);
         b.setAllCaps(false);
@@ -166,7 +166,7 @@ private void showRegistration() {
                             toast("नोंदणी यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
                             showHomeScreen();
                         })
-                        .addOnFailureListener(e -> toast("Firestore Error: " + e.getMessage()));
+                    .addOnFailureListener(e -> toast("Firestore Error: " + e.getMessage()));
             }).addOnFailureListener(e -> toast("Registration Error: " + e.getMessage()));
         });
         addButton("Back", this::showHomeScreen);
@@ -245,37 +245,241 @@ private void showMemberProfile(DocumentSnapshot doc) {
         addButton("Logout", () -> { auth.signOut(); showHomeScreen(); });
     }
 
-    private String safe(DocumentSnapshot doc, String key) {
+private String safe(DocumentSnapshot doc, String key) {
         String value = doc.getString(key);
         return value == null ? "" : value;
     }
 
 private void showDigitalId(DocumentSnapshot doc) {
         setupLayout();
-        addText("IHRAO DIGITAL ID CARD", 24, Color.BLUE);
-        addText("INDIAN HUMAN RIGHTS ASSOCIATION", 14, Color.DKGRAY);
-        addText("Name: " + safe(doc, "name"), 18, Color.BLACK);
-        addText("Member ID: " + safe(doc, "memberId"), 20, Color.rgb(0, 100, 0));
-        addText("Designation: " + safe(doc, "designation"), 16, Color.BLACK);
-        addText("District: " + safe(doc, "district"), 16, Color.BLACK);
+
+        final int lightBlue = Color.rgb(135, 206, 250);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(20, 20, 20, 20);
+
+        android.graphics.drawable.GradientDrawable border =
+                new android.graphics.drawable.GradientDrawable();
+        border.setColor(Color.WHITE);
+        border.setCornerRadius(18);
+        border.setStroke(5, lightBlue);
+        card.setBackground(border);
+
+        // IHRAO LOGO
+        ImageView logoView = new ImageView(this);
+        Bitmap logo = BitmapFactory.decodeResource(
+                getResources(), R.drawable.ihrao_logo);
+
+        if (logo != null) {
+            logoView.setImageBitmap(logo);
+            logoView.setAdjustViewBounds(true);
+            logoView.setMaxHeight(85);
+            logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            card.addView(logoView);
+        }
+
+        addIdCardText(card,
+                "INDIAN HUMAN RIGHTS ASSOCIATION",
+                16, Color.rgb(0, 70, 130), true);
+
+        addIdCardText(card,
+                "MEMBER IDENTITY CARD",
+                19, Color.BLUE, true);
+
+        addIdCardText(card,
+                "MCA Reg. No.: U85300PN2020NPL196631",
+                11, Color.DKGRAY, false);
+
+        addIdCardText(card,
+                "NITI Unique ID: MH/2021/0276204",
+                11, Color.DKGRAY, false);
+
+        // MEMBER PHOTO AND DETAILS
+        LinearLayout detailsRow = new LinearLayout(this);
+        detailsRow.setOrientation(LinearLayout.HORIZONTAL);
+        detailsRow.setGravity(Gravity.CENTER_VERTICAL);
+
+    ImageView photoView = new ImageView(this);
+        photoView.setBackgroundColor(Color.rgb(235, 240, 250));
+        photoView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        photoView.setImageResource(android.R.drawable.ic_menu_camera);
+
+        LinearLayout.LayoutParams photoParams =
+                new LinearLayout.LayoutParams(115, 135);
+        photoParams.setMargins(0, 10, 15, 10);
+        detailsRow.addView(photoView, photoParams);
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+
+        addIdCardText(details,
+                "Name: " + safe(doc, "name"),
+                14, Color.BLACK, true);
+
+        addIdCardText(details,
+                "Member ID: " + safe(doc, "memberId"),
+                13, Color.rgb(0, 100, 0), true);
+
+        addIdCardText(details,
+                "Designation: " + safe(doc, "designation"),
+                12, Color.BLACK, false);
+
+        addIdCardText(details,
+                "District: " + safe(doc, "district"),
+                12, Color.BLACK, false);
+
+        detailsRow.addView(details,
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1));
+
+     card.addView(detailsRow);
+
+        // MEMBER PHOTO FROM CLOUDINARY
+        String photoUrl = safe(doc, "photoUrl");
+
+        if (!photoUrl.isEmpty()) {
+            executor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL(photoUrl);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setConnectTimeout(10000);
+                    connection.setReadTimeout(10000);
+
+                    Bitmap memberPhoto;
+                    try (InputStream input = connection.getInputStream()) {
+                        memberPhoto = BitmapFactory.decodeStream(input);
+                    }
+
+                 if (memberPhoto != null) {
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) {
+                                photoView.setImageBitmap(memberPhoto);
+                            }
+                        });
+                    }
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            toast("Member photo load झाले नाही.");
+                        }
+                    });
+                } finally {
+                    if (connection != null) {
+                        connection.disconnect();
+                    }
+                }
+            });
+        }
+
+    // QR CODE
+        addIdCardText(card,
+                "SCAN FOR MEMBER ID",
+                12, Color.DKGRAY, true);
+
         ImageView qrView = new ImageView(this);
+
         try {
             String id = safe(doc, "memberId");
+
             if (!id.isEmpty()) {
-                BitMatrix matrix = new QRCodeWriter().encode(id, BarcodeFormat.QR_CODE, 500, 500);
-                Bitmap bitmap = Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888);
-                for (int x = 0; x < 500; x++) {
-                    for (int y = 0; y < 500; y++) bitmap.setPixel(x, y, matrix.get(x, y) ? Color.BLACK : Color.WHITE);
+                BitMatrix matrix = new QRCodeWriter().encode(
+                        id,
+                        BarcodeFormat.QR_CODE,
+                        300,
+                        300);
+
+                Bitmap qrBitmap = Bitmap.createBitmap(
+                        300,
+                        300,
+                        Bitmap.Config.ARGB_8888);
+
+                for (int x = 0; x < 300; x++) {
+                    for (int y = 0; y < 300; y++) {
+                        qrBitmap.setPixel(
+                                x,
+                                y,
+                                matrix.get(x, y) ? Color.BLACK : Color.WHITE);
+                    }
                 }
-                qrView.setImageBitmap(bitmap);
+
+             qrView.setImageBitmap(qrBitmap);
                 qrView.setAdjustViewBounds(true);
-                layout.addView(qrView);
+
+                LinearLayout.LayoutParams qrParams =
+                        new LinearLayout.LayoutParams(150, 150);
+                qrParams.gravity = Gravity.CENTER;
+                card.addView(qrView, qrParams);
+            } else {
+                addIdCardText(card,
+                        "Member ID उपलब्ध नाही",
+                        12, Color.RED, true);
             }
         } catch (WriterException e) {
             toast("QR तयार करता आला नाही: " + e.getMessage());
         }
-        addText("टीप: QR मध्ये फक्त Member ID आहे. अधिकृत पडताळणीसाठी स्वतंत्र verification व्यवस्था आवश्यक आहे.", 13, Color.DKGRAY);
-        addButton("Back to Profile", () -> reloadMemberProfile());
+
+        // AUTHORISED SIGNATURE
+        addIdCardText(card,
+                "AUTHORISED SIGNATORY",
+                12, Color.DKGRAY, true);
+
+        ImageView signatureView = new ImageView(this);
+        Bitmap signature = BitmapFactory.decodeResource(
+                getResources(), R.drawable.avinash_signature);
+
+        if (signature != null) {
+            signatureView.setImageBitmap(signature);
+            signatureView.setAdjustViewBounds(true);
+            signatureView.setMaxHeight(65);
+            signatureView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            card.addView(signatureView);
+        }
+
+     addIdCardText(card,
+                "Dr. Avinash D. Sakunde",
+                13, Color.BLACK, true);
+
+        addIdCardText(card,
+                "International President - IHRAO",
+                11, Color.DKGRAY, false);
+
+        addIdCardText(card,
+                "This card is subject to verification by IHRAO.",
+                10, Color.GRAY, false);
+
+        LinearLayout.LayoutParams cardParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+        cardParams.setMargins(0, 12, 0, 12);
+        layout.addView(card, cardParams);
+
+        addButton("Back to Profile", this::reloadMemberProfile);
+    }
+
+private void addIdCardText(
+            LinearLayout parent,
+            String value,
+            int size,
+            int color,
+            boolean bold) {
+
+        TextView textView = new TextView(this);
+        textView.setText(value);
+        textView.setTextSize(size);
+        textView.setTextColor(color);
+        textView.setGravity(Gravity.CENTER);
+        textView.setPadding(3, 5, 3, 5);
+
+        if (bold) {
+            textView.setTypeface(null, Typeface.BOLD);
+        }
+
+        parent.addView(textView);
     }
 
 private void reloadMemberProfile() {
@@ -285,7 +489,7 @@ private void reloadMemberProfile() {
                 .addOnFailureListener(e -> toast(e.getMessage()));
     }
 
-    private void showAdminDashboard() {
+private void showAdminDashboard() {
         setupLayout();
         addText("IHRAO ADMIN DASHBOARD", 24, Color.BLUE);
         addButton("All Members / Pending Approval", this::showMembers);
@@ -316,7 +520,7 @@ private void reloadMemberProfile() {
         addButton("Back", this::showAdminDashboard);
     }
 
-    private void showApprovalDialog(DocumentSnapshot memberDoc) {
+ private void showApprovalDialog(DocumentSnapshot memberDoc) {
         LinearLayout box = new LinearLayout(this);
         box.setPadding(30, 20, 30, 10);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -333,8 +537,8 @@ private void reloadMemberProfile() {
                         approveMember(memberDoc.getId(), text(designation), text(district)))
                 .setNegativeButton("Cancel", null).show();
     }
-  
-  private void approveMember(String uid, String designation, String district) {
+
+private void approveMember(String uid, String designation, String district) {
         if (designation.isEmpty() || district.isEmpty()) { toast("Designation आणि District भरा."); return; }
         com.google.firebase.firestore.DocumentReference member = db.collection("Members").document(uid);
         com.google.firebase.firestore.DocumentReference counter = db.collection("Counters").document("memberId");
@@ -427,7 +631,7 @@ private void showComplaintForm() {
         addButton("Back", this::reloadMemberProfile);
     }
 
- private void showAllComplaints() {
+private void showAllComplaints() {
         setupLayout();
         addText("ALL COMPLAINTS", 23, Color.BLUE);
         db.collection("Complaints").get().addOnSuccessListener(snapshot -> {
@@ -566,7 +770,8 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
     Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     linePaint.setStrokeWidth(1.5f);
-    linePaint.setColor(Color.rgb(30, 90, 160));
+    linePaint.setColor(Color.rgb(135, 206, 250));
+    linePaint.setStyle(Paint.Style.STROKE);
 
     final int pageWidth = 595;
     final int pageHeight = 842;
@@ -576,6 +781,13 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
             new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create());
 
     Canvas canvas = page.getCanvas();
+
+    // LIGHT BLUE BORDER AROUND THE A4 PAGE
+    canvas.drawRect(
+            15, 15,
+            pageWidth - 15,
+            pageHeight - 15,
+            linePaint);
 
     // IHRAO LOGO
     Bitmap logo = BitmapFactory.decodeResource(
@@ -601,7 +813,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
 
     int y = 35;
 
-    paint.setTextAlign(Paint.Align.CENTER);
+     paint.setTextAlign(Paint.Align.CENTER);
     paint.setColor(Color.rgb(0, 70, 130));
     paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
     paint.setTextSize(15);
@@ -661,7 +873,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
 
     y += 8;
 
-    y = drawPdfWrapped(canvas,
+     y = drawPdfWrapped(canvas,
             "To, " + safe(letter, "memberName"),
             margin, y, paint, pageWidth - 2 * margin);
 
@@ -707,7 +919,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
             R.drawable.avinash_signature
     };
 
-    String[] names = {
+     String[] names = {
             "Dr. Satish Kelshikar",
             "Dr. Afsar Chand Qureshi",
             "Dr. Avinash D. Sakunde"
@@ -736,7 +948,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
                             centerX + 65,
                             signY + 45);
 
-            canvas.drawBitmap(signature, null, signatureRect, paint);
+        canvas.drawBitmap(signature, null, signatureRect, paint);
             signature.recycle();
         }
 
@@ -785,7 +997,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
         String fileName = "IHRAO_Appointment_" +
                 safe(letter, "memberId") + ".pdf";
 
-        android.content.ContentValues values =
+     android.content.ContentValues values =
                 new android.content.ContentValues();
 
         values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
@@ -848,7 +1060,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
             return;
         }
 
-        setupLayout();
+    setupLayout();
         addText("UPDATE MEMBER PROFILE", 23, Color.BLUE);
         String uid = auth.getCurrentUser().getUid();
         EditText name = addInput("Full Name", InputType.TYPE_CLASS_TEXT);
@@ -869,7 +1081,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
             if (text(name).isEmpty() || text(phone).isEmpty() || text(address).isEmpty()) {
                 toast("सर्व माहिती भरा.");
                 return;
-            }
+                }
             Map<String, Object> updates = new HashMap<>();
             updates.put("name", text(name));
             updates.put("phone", text(phone));
@@ -901,7 +1113,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
         info.setPadding(8, 18, 8, 18);
         layout.addView(info);
 
-        db.collection("Members").document(uid).get()
+    db.collection("Members").document(uid).get()
                 .addOnSuccessListener(doc -> {
                     if (!doc.exists()) {
                         info.setText("Membership record not found.");
@@ -934,7 +1146,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
         loading.setTextSize(16);
         layout.addView(loading);
 
-  db.collection("Members").document(uid).collection("Notifications")
+    db.collection("Members").document(uid).collection("Notifications")
                 .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(snapshot -> {
@@ -1004,7 +1216,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
                         if (!"admin".equals(role) && !"super_admin".equals(role)) {
                             toast("Admin permission नाही.");
                             return;
-                        }
+                               }
                         db.collection("Members").get()
                                 .addOnSuccessListener(members -> {
                                     if (members.isEmpty()) {
@@ -1057,7 +1269,7 @@ private void sendNotificationBatches(java.util.List<DocumentSnapshot> members,
             return;
         }
 
-    if (requestCode == CREATE_LETTER_PDF) {
+     if (requestCode == CREATE_LETTER_PDF) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingLetterPdf != null) {
                 Uri uri = data.getData();
                 try {
