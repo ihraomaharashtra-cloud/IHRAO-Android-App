@@ -280,7 +280,14 @@ private void showDigitalId(DocumentSnapshot doc) {
         }
 
         addIdCardText(card,
-                "INDIAN HUMAN RIGHTS ASSOCIATION",
+                "INTERNATIONAL HUMAN RIGHTS",
+                      addIdCardText(card,
+        "INTERNATIONAL HUMAN RIGHTS",
+        16, Color.rgb(0, 70, 130), true);
+
+addIdCardText(card,
+        "AMBASSADORS ORGANISATION",
+        16, Color.rgb(0, 70, 130), true);
                 16, Color.rgb(0, 70, 130), true);
 
         addIdCardText(card,
@@ -764,7 +771,7 @@ private void showAllComplaints() {
                 });
         addButton("Back", this::reloadMemberProfile);
     }
-private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
+private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) throws Exception {
     PdfDocument pdf = new PdfDocument();
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -863,6 +870,19 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter) throws Exception {
     y += 32;
 
     // MEMBER DETAILS
+    
+    // MEMBER PHOTO
+    if (memberPhoto != null) {
+        Paint photoPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        photoPaint.setFilterBitmap(true);
+
+        android.graphics.Rect photoRect =
+                new android.graphics.Rect(455, 190, 535, 285);
+
+        canvas.drawRect(photoRect, linePaint);
+        canvas.drawBitmap(memberPhoto, null, photoRect, photoPaint);
+    }
+
     paint.setColor(Color.BLACK);
     paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
     paint.setTextSize(12);
@@ -990,14 +1010,67 @@ canvas.drawText(designations[i], centerX, signY + 72, paint);
 
     return output.toByteArray();
 }
+
 private void createAndSaveLetterPdf(DocumentSnapshot letter) {
+    String memberUid = safe(letter, "memberUid");
+
+    if (memberUid == null || memberUid.trim().isEmpty()) {
+        saveAppointmentPdf(letter, null);
+        return;
+    }
+
+    FirebaseFirestore.getInstance()
+            .collection("Members")
+            .document(memberUid)
+            .get()
+            .addOnSuccessListener(memberDoc -> {
+                String photoUrl = safe(memberDoc, "photoUrl");
+
+                if (photoUrl == null || photoUrl.trim().isEmpty()) {
+                    saveAppointmentPdf(letter, null);
+                    return;
+                }
+
+                executor.execute(() -> {
+                    Bitmap memberPhoto = null;
+
+                    try {
+                        java.net.URL url = new java.net.URL(photoUrl);
+                        java.net.HttpURLConnection connection =
+                                (java.net.HttpURLConnection) url.openConnection();
+
+                        connection.setConnectTimeout(10000);
+                        connection.setReadTimeout(10000);
+                        connection.connect();
+
+                        try (java.io.InputStream input =
+                                     connection.getInputStream()) {
+                            memberPhoto = BitmapFactory.decodeStream(input);
+                        }
+
+                        connection.disconnect();
+
+                    } catch (Exception e) {
+                        android.util.Log.e("IHRAO", "Photo download failed", e);
+                    }
+
+                    Bitmap finalPhoto = memberPhoto;
+
+                    runOnUiThread(() ->
+                            saveAppointmentPdf(letter, finalPhoto));
+                });
+            })
+            .addOnFailureListener(e -> saveAppointmentPdf(letter, null));
+}
+
+private void saveAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) {
     try {
-        byte[] pdfBytes = buildAppointmentPdf(letter);
+        byte[] pdfBytes = buildAppointmentPdf(letter, memberPhoto);
 
         String fileName = "IHRAO_Appointment_" +
                 safe(letter, "memberId") + ".pdf";
 
-     android.content.ContentValues values =
+        android.content.ContentValues values =
                 new android.content.ContentValues();
 
         values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
@@ -1005,7 +1078,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
         values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
                 android.os.Environment.DIRECTORY_DOWNLOADS);
 
-    android.net.Uri uri = getContentResolver().insert(
+        android.net.Uri uri = getContentResolver().insert(
                 android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
 
         if (uri == null) {
@@ -1013,16 +1086,14 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
             return;
         }
 
-        java.io.OutputStream output =
-                getContentResolver().openOutputStream(uri);
-
-        if (output == null) {
-            toast("PDF output failed.");
-            return;
+        try (java.io.OutputStream output =
+                     getContentResolver().openOutputStream(uri)) {
+            if (output == null) {
+                toast("PDF output failed.");
+                return;
+            }
+            output.write(pdfBytes);
         }
-
-     output.write(pdfBytes);
-        output.close();
 
         toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
 
