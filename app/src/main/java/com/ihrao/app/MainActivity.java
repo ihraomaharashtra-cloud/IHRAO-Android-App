@@ -1026,13 +1026,15 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
 
     String bodyText = safe(letter, "body");
 
-    canvas.save();
-    canvas.clipRect(55, 400, 545, 560);
+  
+paint.setTextSize(9.5f);
+paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+paint.setColor(Color.BLACK);
+paint.setTextAlign(Paint.Align.LEFT);
 
-    drawPdfWrapped(canvas, bodyText,
-            55, 415, paint, 485);
+int bodyEndY = drawPdfWrapped(canvas, bodyText,
+        55, 415, paint, 485);
 
-     canvas.restore();
 
     // THREE SIGNATURES
     int signY = 575;
@@ -1250,26 +1252,38 @@ private void saveAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) {
     }
 }
 
+
 private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint paint, int maxWidth) {
-        if (value == null || value.trim().isEmpty()) return y + 20;
-        String[] paragraphs = value.split("\\n");
-        for (String paragraph : paragraphs) {
-            String remaining = paragraph;
-            if (remaining.isEmpty()) {
-                y += 18;
-                continue;
-            }
-            while (!remaining.isEmpty()) {
-                int count = remaining.length();
-                while (count > 1 && paint.measureText(remaining.substring(0, count)) > maxWidth) count--;
-                canvas.drawText(remaining.substring(0, count), x, y, paint);
-                y += 20;
-                remaining = remaining.substring(count).trim();
-                if (y > 745) break;
-            }
+    if (value == null || value.trim().isEmpty()) return y + 20;
+
+    String[] paragraphs = value.split("\\n");
+
+    for (String paragraph : paragraphs) {
+        String remaining = paragraph.trim();
+
+        if (remaining.isEmpty()) {
+            y += 18;
+            continue;
         }
-        return y;
-    }    
+
+        while (!remaining.isEmpty()) {
+            int count = remaining.length();
+
+            while (count > 1 &&
+                    paint.measureText(remaining.substring(0, count)) > maxWidth) {
+                count--;
+            }
+
+            canvas.drawText(remaining.substring(0, count), x, y, paint);
+            y += 16;
+            remaining = remaining.substring(count).trim();
+        }
+
+        y += 5;
+    }
+
+    return y;
+}
 
 // MEMBER: UPDATE PROFILE
     private void showUpdateProfile() {
