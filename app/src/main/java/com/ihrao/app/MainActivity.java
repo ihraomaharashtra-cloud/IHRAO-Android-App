@@ -629,16 +629,7 @@ String idIssuedDate = idDateFormat.format(idCalendar.getTime());
 idCalendar.add(Calendar.YEAR, 2);
 
 String idValidUpto = idDateFormat.format(idCalendar.getTime());        
-    Calendar idCalendar = Calendar.getInstance();
 
-SimpleDateFormat idDateFormat =
-        new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-
-String idIssuedDate = idDateFormat.format(idCalendar.getTime());
-
-idCalendar.add(Calendar.YEAR, 2);
-
-String idValidUpto = idDateFormat.format(idCalendar.getTime());
         db.runTransaction(transaction -> {
             DocumentSnapshot counterDoc = transaction.get(counter);
             DocumentSnapshot memberDoc = transaction.get(member);
