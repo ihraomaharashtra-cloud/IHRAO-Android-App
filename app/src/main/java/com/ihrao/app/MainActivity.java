@@ -770,6 +770,13 @@ body.setInputType(
         android.text.InputType.TYPE_CLASS_TEXT |
         android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
 );
+     body.setPadding(12, 12, 12, 12);
+body.setVerticalScrollBarEnabled(true);
+
+layout.addView(body, new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        250
+));
     body.setSingleLine(false);
     body.setMinLines(2);
     body.setMaxLines(3);
