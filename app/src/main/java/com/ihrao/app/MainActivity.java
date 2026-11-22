@@ -471,6 +471,7 @@ addButton("Download ID Card (PDF)",
         () -> downloadIdCardPdf(card));
 
 addButton("Back to Profile", this::reloadMemberProfile);
+    }
 private void downloadIdCardPdf(LinearLayout card) {
     try {
         card.setDrawingCacheEnabled(true);
