@@ -762,7 +762,14 @@ private void showAllComplaints() {
         EditText title = addInput("Letter / Appointment Title", InputType.TYPE_CLASS_TEXT);
         EditText body = new EditText(this);
         body.setHint("Letter मजकूर");
-     
+     body.setSingleLine(false);
+body.setMinLines(8);
+body.setMaxLines(15);
+body.setGravity(Gravity.TOP);
+body.setInputType(
+        android.text.InputType.TYPE_CLASS_TEXT |
+        android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+);
     body.setSingleLine(false);
     body.setMinLines(2);
     body.setMaxLines(3);
