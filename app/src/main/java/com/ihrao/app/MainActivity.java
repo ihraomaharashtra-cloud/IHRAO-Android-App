@@ -1063,8 +1063,8 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
     pdf.close();
 
     return output.toByteArray();
-}
-    
+}   
+    private void createAndSaveLetterPdf(DocumentSnapshot letter) {
     String memberUid = safe(letter, "memberUid");
 
     if (memberUid == null || memberUid.trim().isEmpty()) {
