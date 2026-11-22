@@ -764,7 +764,7 @@ private void showAllComplaints() {
      
     body.setSingleLine(false);
     body.setMinLines(2);
-    body.setMaxLines(1);
+    body.setMaxLines(3);
     body.setGravity(Gravity.TOP);
     body.setTextSize(14);
     body.setVerticalScrollBarEnabled(true);
@@ -772,7 +772,7 @@ private void showAllComplaints() {
 
 LinearLayout.LayoutParams bodyParams =
         new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 40);
+                LinearLayout.LayoutParams.MATCH_PARENT, 100);
 bodyParams.setMargins(0, 0, 0, 0);
 layout.addView(body, bodyParams);   
      addButton("Issue Letter", () -> {
