@@ -1035,6 +1035,11 @@ paint.setTextAlign(Paint.Align.LEFT);
 int bodyEndY = drawPdfWrapped(canvas, bodyText,
         55, 415, paint, 485);
 
+if (bodyEndY > 550) {
+    paint.setTextSize(8);
+}
+        
+
 
     // THREE SIGNATURES
     int signY = 575;
