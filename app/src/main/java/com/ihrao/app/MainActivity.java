@@ -1030,7 +1030,7 @@ Bitmap aiafLogo = BitmapFactory.decodeResource(
 
 if (aiafLogo != null) {
     canvas.drawBitmap(aiafLogo, null,
-            new android.graphics.Rect(340, 650, 435, 745), paint);
+            new android.graphics.Rect(345, 650, 430, 735), paint);
     aiafLogo.recycle();
 }
 
@@ -1040,10 +1040,9 @@ Bitmap isoLogo = BitmapFactory.decodeResource(
 
 if (isoLogo != null) {
     canvas.drawBitmap(isoLogo, null,
-            new android.graphics.Rect(445, 650, 540, 745), paint);
+            new android.graphics.Rect(440, 650, 525, 735), paint);
     isoLogo.recycle();
 }
-
     
     // FOOTER
     linePaint.setStrokeWidth(1);
