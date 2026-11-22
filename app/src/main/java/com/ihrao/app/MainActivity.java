@@ -1218,6 +1218,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
         });
         addButton("Back", this::reloadMemberProfile);
     }
+
 // MEMBER: MEMBERSHIP DETAILS
     private void showMembershipDetails() {
         if (auth.getCurrentUser() == null) {
