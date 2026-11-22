@@ -728,7 +728,8 @@ private void showComplaintForm() {
         reloadMemberProfile();
     }
 });
-
+}
+    
 private void showAllComplaints() {
         setupLayout();
         addText("ALL COMPLAINTS", 23, Color.BLUE);
