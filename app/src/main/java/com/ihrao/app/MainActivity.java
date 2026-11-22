@@ -1281,6 +1281,7 @@ private int drawPdfWrapped(Canvas canvas, String value, int x, int y, Paint pain
 
             canvas.drawText(remaining.substring(0, count), x, y, paint);
             y += 16;
+            if (y > 545) return y;
             remaining = remaining.substring(count).trim();
         }
 
