@@ -888,7 +888,9 @@ layout.addView(body, bodyParams);
         loading.setTextSize(16);
         layout.addView(loading);
 
-    db.collection("AppointmentLetters").get()
+    db.collection("AppointmentLetters")
+        .whereEqualTo("uid", uid)
+        .get()
                 .addOnSuccessListener(snapshot -> {
                     layout.removeView(loading);
                     if (snapshot.isEmpty()) {
