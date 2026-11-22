@@ -721,8 +721,13 @@ private void showComplaintForm() {
                     .addOnSuccessListener(r -> { toast("Complaint submitted"); reloadMemberProfile(); })
                     .addOnFailureListener(e -> toast("Complaint failed: " + e.getMessage()));
         });
-        addButton("Back", this::reloadMemberProfile);
+        addButton("Back", () -> {
+    if ("admin".equals(currentRole) || "super_admin".equals(currentRole)) {
+        showAdminDashboard();
+    } else {
+        reloadMemberProfile();
     }
+});
 
 private void showAllComplaints() {
         setupLayout();
@@ -882,7 +887,7 @@ layout.addView(body, bodyParams);
         loading.setTextSize(16);
         layout.addView(loading);
 
-    db.collection("AppointmentLetters").whereEqualTo("memberUid", uid).get()
+    db.collection("AppointmentLetters").get()
                 .addOnSuccessListener(snapshot -> {
                     layout.removeView(loading);
                     if (snapshot.isEmpty()) {
