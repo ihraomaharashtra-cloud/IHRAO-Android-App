@@ -2,6 +2,10 @@ package com.ihrao.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 import android.graphics.pdf.PdfDocument;
 import android.provider.MediaStore;
 import android.content.ContentValues;
@@ -615,6 +619,26 @@ private void approveMember(String uid, String designation, String district) {
         if (designation.isEmpty() || district.isEmpty()) { toast("Designation आणि District भरा."); return; }
         com.google.firebase.firestore.DocumentReference member = db.collection("Members").document(uid);
         com.google.firebase.firestore.DocumentReference counter = db.collection("Counters").document("memberId");
+    Calendar idCalendar = Calendar.getInstance();
+
+SimpleDateFormat idDateFormat =
+        new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+
+String idIssuedDate = idDateFormat.format(idCalendar.getTime());
+
+idCalendar.add(Calendar.YEAR, 2);
+
+String idValidUpto = idDateFormat.format(idCalendar.getTime());        
+    Calendar idCalendar = Calendar.getInstance();
+
+SimpleDateFormat idDateFormat =
+        new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+
+String idIssuedDate = idDateFormat.format(idCalendar.getTime());
+
+idCalendar.add(Calendar.YEAR, 2);
+
+String idValidUpto = idDateFormat.format(idCalendar.getTime());
         db.runTransaction(transaction -> {
             DocumentSnapshot counterDoc = transaction.get(counter);
             DocumentSnapshot memberDoc = transaction.get(member);
@@ -632,6 +656,8 @@ private void approveMember(String uid, String designation, String district) {
             updates.put("status", "approved");
             updates.put("memberId", memberId);
             updates.put("approvedAt", FieldValue.serverTimestamp());
+            updates.put("idIssuedDate", idIssuedDate);
+            updates.put("idValidUpto", idValidUpto);
             updates.put("designation", designation);
             updates.put("district", district);
             transaction.update(member, updates);
