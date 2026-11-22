@@ -761,12 +761,21 @@ private void showAllComplaints() {
         EditText title = addInput("Letter / Appointment Title", InputType.TYPE_CLASS_TEXT);
         EditText body = new EditText(this);
         body.setHint("Letter मजकूर");
-        body.setMinLines(6);
-        body.setGravity(Gravity.TOP);
-        body.setTextSize(16);
-        layout.addView(body);
+     
+    body.setSingleLine(false);
+    body.setMinLines(2);
+    body.setMaxLines(1);
+    body.setGravity(Gravity.TOP);
+    body.setTextSize(14);
+    body.setVerticalScrollBarEnabled(true);
+    body.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
 
-    addButton("Issue Letter", () -> {
+LinearLayout.LayoutParams bodyParams =
+        new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 40);
+bodyParams.setMargins(0, 0, 0, 0);
+layout.addView(body, bodyParams);   
+     addButton("Issue Letter", () -> {
             String letterTitle = text(title);
             String letterBody = body.getText().toString().trim();
             int selected = memberSpinner.getSelectedItemPosition();
