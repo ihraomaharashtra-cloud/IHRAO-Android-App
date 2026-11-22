@@ -1023,15 +1023,26 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
     canvas.drawText("5) Concerned Offices of Govt. of India",
             55, 746, paint);
 
-    // ISO LOGO - BOTTOM RIGHT
-    Bitmap isoLogo = BitmapFactory.decodeResource(
-            getResources(), R.drawable.iso_logo);
+   
+// AIAF LOGO - BOTTOM LEFT
+Bitmap aiafLogo = BitmapFactory.decodeResource(
+        getResources(), R.drawable.aiaf_logo);
 
-    if (isoLogo != null) {
-        canvas.drawBitmap(isoLogo, null,
-                new android.graphics.Rect(445, 680, 540, 775), paint);
-        isoLogo.recycle();
-    }
+if (aiafLogo != null) {
+    canvas.drawBitmap(aiafLogo, null,
+            new android.graphics.Rect(340, 680, 435, 775), paint);
+    aiafLogo.recycle();
+}
+
+// ISO LOGO - BOTTOM RIGHT
+Bitmap isoLogo = BitmapFactory.decodeResource(
+        getResources(), R.drawable.iso_logo);
+
+if (isoLogo != null) {
+    canvas.drawBitmap(isoLogo, null,
+            new android.graphics.Rect(445, 680, 540, 775), paint);
+    isoLogo.recycle();
+}
 
     
     // FOOTER
