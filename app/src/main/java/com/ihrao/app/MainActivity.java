@@ -819,6 +819,44 @@ layout.addView(body, bodyParams);
         addButton("Back", this::showAdminDashboard);
     }
 
+    private void createAndSaveLetterPdf(DocumentSnapshot letter) {
+    toast("Appointment Letter PDF तयार होत आहे...");
+
+    String photoUrl = safe(letter, "photoUrl");
+
+    if (photoUrl == null || photoUrl.trim().isEmpty()) {
+        saveAppointmentPdf(letter, null);
+        return;
+    }
+
+    new Thread(() -> {
+        Bitmap memberPhoto = null;
+
+        try {
+            java.net.URL url = new java.net.URL(photoUrl);
+            java.net.HttpURLConnection connection =
+                    (java.net.HttpURLConnection) url.openConnection();
+
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
+            connection.connect();
+
+            java.io.InputStream input = connection.getInputStream();
+            memberPhoto = BitmapFactory.decodeStream(input);
+
+            input.close();
+            connection.disconnect();
+
+        } catch (Exception e) {
+            android.util.Log.e("AppointmentPDF",
+                    "Member photo download failed", e);
+        }
+
+        Bitmap finalPhoto = memberPhoto;
+
+        runOnUiThread(() -> saveAppointmentPdf(letter, finalPhoto));
+    }).start();
+}
  private void showMyLetters(String uid) {
         setupLayout();
         addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
@@ -1368,6 +1406,48 @@ private java.util.ArrayList<String> appointmentWrapLines(
         });
         addButton("Back", this::reloadMemberProfile);
     }
+
+private void saveAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) {
+    try {
+        byte[] pdfBytes = buildAppointmentPdf(letter, memberPhoto);
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+
+            ContentValues values = new ContentValues();
+            values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                    "Appointment_Letter_" + safe(letter, "memberId") + ".pdf");
+            values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE,
+                    "application/pdf");
+            values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS);
+
+            Uri uri = getContentResolver().insert(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    values);
+
+            if (uri == null) {
+                toast("PDF Save करता आले नाही.");
+                return;
+            }
+
+            java.io.OutputStream output =
+                    getContentResolver().openOutputStream(uri);
+
+            if (output != null) {
+                output.write(pdfBytes);
+                output.close();
+                toast("Appointment PDF Downloads मध्ये सेव्ह झाले.");
+            }
+
+        } else {
+            toast("PDF सेव्ह करण्यासाठी Android storage permission आवश्यक आहे.");
+        }
+
+    } catch (Exception e) {
+        toast("PDF Error: " + e.getMessage());
+        android.util.Log.e("AppointmentPDF", "PDF save failed", e);
+    }
+}
 
 // MEMBER: MEMBERSHIP DETAILS
     private void showMembershipDetails() {
