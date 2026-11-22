@@ -785,6 +785,24 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
 
     Canvas canvas = page.getCanvas();
 
+    // IHRAO WATERMARK BACKGROUND
+    Bitmap watermarkLogo = BitmapFactory.decodeResource(
+            getResources(), R.drawable.ihrao_logo);
+
+    if (watermarkLogo != null) {
+        Paint watermarkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        watermarkPaint.setAlpha(22);
+        watermarkPaint.setFilterBitmap(true);
+
+        android.graphics.Rect watermarkRect =
+                new android.graphics.Rect(175, 25, 420, 150);
+
+        canvas.drawBitmap(
+                watermarkLogo, null, watermarkRect, watermarkPaint);
+
+        watermarkLogo.recycle();
+    }
+
     // DECORATIVE DOUBLE BORDER
     linePaint.setStyle(Paint.Style.STROKE);
     linePaint.setStrokeWidth(2);
