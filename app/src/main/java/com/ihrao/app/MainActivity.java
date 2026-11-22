@@ -133,6 +133,8 @@ private void addButton(String title, Runnable action) {
         addButton("Admin Login", this::showAdminLogin);
         addButton("Office Bearers", this::showOfficeBearers);
         addButton("भाषा / Language", this::showLanguage);
+        addText("Official Website: https://www.ihrao.uk/", 14, Color.BLUE);
+        addText("Official Email: info@ihrao.uk", 14, Color.BLUE);
     }
 
 private void showLanguage() {
