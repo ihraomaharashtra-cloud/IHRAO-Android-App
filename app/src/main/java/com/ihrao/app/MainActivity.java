@@ -1064,6 +1064,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
 
     return output.toByteArray();
 }
+    
     String memberUid = safe(letter, "memberUid");
 
     if (memberUid == null || memberUid.trim().isEmpty()) {
