@@ -1021,7 +1021,7 @@ addButton("Issue Letter", () -> {
 private void createAndSaveLetterPdf(DocumentSnapshot letter) {
     toast("Appointment Letter PDF तयार होत आहे...");
 
-    String uid = safe(letter, "uid");
+    String uid = safe(letter, "memberUid");
 
     if (uid == null || uid.trim().isEmpty()) {
         toast("Member UID मिळाला नाही.");
