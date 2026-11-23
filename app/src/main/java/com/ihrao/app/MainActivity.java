@@ -769,36 +769,28 @@ private void showAllComplaints() {
 
         EditText title = addInput("Letter / Appointment Title", InputType.TYPE_CLASS_TEXT);
         EditText body = new EditText(this);
-        body.setHint("Letter मजकूर");
-     body.setSingleLine(false);
+body.setHint("Letter मजकूर");
+body.setSingleLine(false);
 body.setMinLines(8);
 body.setMaxLines(15);
 body.setGravity(Gravity.TOP);
+body.setTextSize(14);
 body.setInputType(
-        android.text.InputType.TYPE_CLASS_TEXT |
-        android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        InputType.TYPE_CLASS_TEXT |
+        InputType.TYPE_TEXT_FLAG_MULTI_LINE
 );
-     body.setPadding(12, 12, 12, 12);
+body.setPadding(12, 12, 12, 12);
 body.setVerticalScrollBarEnabled(true);
-
-layout.addView(body, new LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        250
-));
-    body.setSingleLine(false);
-    body.setMinLines(2);
-    body.setMaxLines(3);
-    body.setGravity(Gravity.TOP);
-    body.setTextSize(14);
-    body.setVerticalScrollBarEnabled(true);
-    body.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
 
 LinearLayout.LayoutParams bodyParams =
         new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 100);
-bodyParams.setMargins(0, 0, 0, 0);
-layout.addView(body, bodyParams);   
-     addButton("Issue Letter", () -> {
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                250
+        );
+
+layout.addView(body, bodyParams);
+
+addButton("Issue Letter", () -> {
             String letterTitle = text(title);
             String letterBody = body.getText().toString().trim();
             int selected = memberSpinner.getSelectedItemPosition();
@@ -889,7 +881,7 @@ layout.addView(body, bodyParams);
         layout.addView(loading);
 
     db.collection("AppointmentLetters")
-        .whereEqualTo("uid", uid)
+        .whereEqualTo("memberUid", uid)
         .get()
                 .addOnSuccessListener(snapshot -> {
                     layout.removeView(loading);
