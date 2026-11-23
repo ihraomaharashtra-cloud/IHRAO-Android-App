@@ -1017,44 +1017,72 @@ addButton("Issue Letter", () -> {
         addButton("Back", this::showAdminDashboard);
     }
 
-    private void createAndSaveLetterPdf(DocumentSnapshot letter) {
+    
+private void createAndSaveLetterPdf(DocumentSnapshot letter) {
     toast("Appointment Letter PDF तयार होत आहे...");
 
-    String photoUrl = safe(letter, "photoUrl");
+    String uid = safe(letter, "uid");
 
-    if (photoUrl == null || photoUrl.trim().isEmpty()) {
+    if (uid == null || uid.trim().isEmpty()) {
+        toast("Member UID मिळाला नाही.");
         saveAppointmentPdf(letter, null);
         return;
     }
 
-    new Thread(() -> {
-        Bitmap memberPhoto = null;
+    db.collection("Members").document(uid).get()
+            .addOnSuccessListener(memberDoc -> {
 
-        try {
-            java.net.URL url = new java.net.URL(photoUrl);
-            java.net.HttpURLConnection connection =
-                    (java.net.HttpURLConnection) url.openConnection();
+                if (!memberDoc.exists()) {
+                    toast("Member माहिती मिळाली नाही.");
+                    saveAppointmentPdf(letter, null);
+                    return;
+                }
 
-            connection.setConnectTimeout(15000);
-            connection.setReadTimeout(15000);
-            connection.connect();
+                String photoUrl = safe(memberDoc, "photoUrl");
 
-            java.io.InputStream input = connection.getInputStream();
-            memberPhoto = BitmapFactory.decodeStream(input);
+                if (photoUrl == null || photoUrl.trim().isEmpty()) {
+                    toast("Member Photo URL उपलब्ध नाही.");
+                    saveAppointmentPdf(letter, null);
+                    return;
+                }
 
-            input.close();
-            connection.disconnect();
+                new Thread(() -> {
+                    Bitmap memberPhoto = null;
 
-        } catch (Exception e) {
-            android.util.Log.e("AppointmentPDF",
-                    "Member photo download failed", e);
-        }
+                    try {
+                        java.net.URL url = new java.net.URL(photoUrl);
+                        java.net.HttpURLConnection connection =
+                                (java.net.HttpURLConnection) url.openConnection();
 
-        Bitmap finalPhoto = memberPhoto;
+                        connection.setConnectTimeout(15000);
+                        connection.setReadTimeout(15000);
+                        connection.connect();
 
-        runOnUiThread(() -> saveAppointmentPdf(letter, finalPhoto));
-    }).start();
+                        try (java.io.InputStream input =
+                                     connection.getInputStream()) {
+                            memberPhoto = BitmapFactory.decodeStream(input);
+                        }
+
+                        connection.disconnect();
+
+                    } catch (Exception e) {
+                        android.util.Log.e("AppointmentPDF",
+                                "Member photo download failed", e);
+                    }
+
+                    Bitmap finalPhoto = memberPhoto;
+
+                    runOnUiThread(() ->
+                            saveAppointmentPdf(letter, finalPhoto));
+
+                }).start();
+            })
+            .addOnFailureListener(e -> {
+                toast("Member Photo Load Failed: " + e.getMessage());
+                saveAppointmentPdf(letter, null);
+            });
 }
+
  private void showMyLetters(String uid) {
         setupLayout();
         addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
