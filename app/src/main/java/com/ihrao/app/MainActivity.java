@@ -723,67 +723,7 @@ private void downloadIdCardPdf(LinearLayout front, LinearLayout back) {
         }
     }
 }
-    try {
-        card.setDrawingCacheEnabled(true);
-        card.measure(
-                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-
-        card.layout(0, 0, card.getMeasuredWidth(), card.getMeasuredHeight());
-
-        Bitmap bitmap = Bitmap.createBitmap(
-                card.getMeasuredWidth(),
-                card.getMeasuredHeight(),
-                Bitmap.Config.ARGB_8888);
-
-        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
-        card.draw(canvas);
-        card.setDrawingCacheEnabled(false);
-
-        PdfDocument pdf = new PdfDocument();
-        PdfDocument.PageInfo pageInfo =
-                new PdfDocument.PageInfo.Builder(595, 842, 1).create();
-
-        PdfDocument.Page page = pdf.startPage(pageInfo);
-
-        android.graphics.RectF rect = new android.graphics.RectF(
-                50, 100, 545, 100 + (495f * bitmap.getHeight() / bitmap.getWidth()));
-
-        page.getCanvas().drawBitmap(bitmap, null, rect, new android.graphics.Paint(
-                android.graphics.Paint.ANTI_ALIAS_FLAG));
-
-        pdf.finishPage(page);
-
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.Downloads.DISPLAY_NAME,
-                "IHRAO_ID_Card_" + System.currentTimeMillis() + ".pdf");
-        values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
-        values.put(MediaStore.Downloads.IS_PENDING, 1);
-
-        android.net.Uri uri = getContentResolver().insert(
-                MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-
-        if (uri != null) {
-            try (OutputStream output = getContentResolver().openOutputStream(uri)) {
-                pdf.writeTo(output);
-            }
-
-            values.clear();
-            values.put(MediaStore.Downloads.IS_PENDING, 0);
-            getContentResolver().update(uri, values, null, null);
-
-            toast("ID Card PDF Downloads मध्ये सेव्ह झाले.");
-        } else {
-            toast("PDF सेव्ह करता आले नाही.");
-        }
-
-        pdf.close();
-        bitmap.recycle();
-
-    } catch (Exception e) {
-        toast("PDF Error: " + e.getMessage());
-    }
-}
+    
 private void addIdCardText(
             LinearLayout parent,
             String value,
