@@ -516,9 +516,7 @@ async function searchMember() {
         card.innerText = "Error: " + error.message;
     }
 }
-</script>
-
-function logout() {
+    function logout() {
     auth.signOut().then(() => {
         document.getElementById("memberDashboard").style.display = "none";
         document.getElementById("adminDashboard").style.display = "none";
@@ -530,5 +528,8 @@ function logout() {
         showMessage("Logout Successful!");
     }).catch(error => showMessage(error.message));
 }    
+</script>
+
+
 </body>
 </html>
