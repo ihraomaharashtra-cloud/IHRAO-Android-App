@@ -153,7 +153,8 @@ for (int logo : logos) {
 }
 
 layout.addView(logoRow);
-        addText("Indian Human Rights Association", 16, Color.DKGRAY);
+        addText("International Human Rights Ambassadors Organization", 17, Color.DKGRAY);
+        addText("Ministry of Corporate Affairs | Bharat Sarkar", 14, Color.BLUE);
         addButton("सदस्य नोंदणी / Member Registration", this::showRegistration);
         addButton("सदस्य Login", this::showMemberLogin);
         addButton("Admin Login", this::showAdminLogin);
