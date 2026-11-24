@@ -521,6 +521,7 @@ async function searchMember() {
 function logout() {
     auth.signOut().then(() => {
         document.getElementById("memberDashboard").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "none";
         document.querySelector(".container").style.display = "block";
 
         document.getElementById("email").value = "";
