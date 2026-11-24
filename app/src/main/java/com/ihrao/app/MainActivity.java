@@ -127,6 +127,32 @@ private void addButton(String title, Runnable action) {
     private void showHomeScreen() {
         setupLayout();
         addText("IHRAO - महाराष्ट्र", 28, Color.BLUE);
+        LinearLayout logoRow = new LinearLayout(this);
+logoRow.setOrientation(LinearLayout.HORIZONTAL);
+logoRow.setGravity(Gravity.CENTER);
+logoRow.setPadding(0, 10, 0, 15);
+
+int logoSize = (int) (95 * getResources().getDisplayMetrics().density);
+
+int[] logos = {
+        R.drawable.iso_logo,
+        R.drawable.ihrao_logo,
+        R.drawable.aiaf_logo
+};
+
+for (int logo : logos) {
+    ImageView image = new ImageView(this);
+    image.setImageResource(logo);
+    image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+    LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(0, logoSize, 1);
+
+    params.setMargins(4, 0, 4, 0);
+    logoRow.addView(image, params);
+}
+
+layout.addView(logoRow);
         addText("Indian Human Rights Association", 16, Color.DKGRAY);
         addButton("सदस्य नोंदणी / Member Registration", this::showRegistration);
         addButton("सदस्य Login", this::showMemberLogin);
@@ -189,6 +215,8 @@ private void showMemberLogin() {
         EditText email = addInput("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         EditText password = addInput("Password", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         addButton("Login", () -> login(email, password, false));
+        addButton("Forgot Username?", this::showForgotUsername);
+        addButton("Forgot Password?", this::showForgotPassword);
         addButton("Back", this::showHomeScreen);
     }
 
@@ -201,6 +229,58 @@ private void showMemberLogin() {
         addButton("Back", this::showHomeScreen);
     }
 
+    private void showForgotPassword() {
+    setupLayout();
+    addText("FORGOT PASSWORD", 24, Color.BLUE);
+
+    EditText email = addInput(
+            "Registered Email",
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+    );
+
+    addButton("Send Reset Link", () -> {
+        String em = text(email);
+
+        if (em.isEmpty()) {
+            toast("Registered Email टाका.");
+            return;
+        }
+
+        auth.sendPasswordResetEmail(em)
+                .addOnSuccessListener(v ->
+                        toast("Password Reset Link Email वर पाठवली आहे."))
+                .addOnFailureListener(e ->
+                        toast("Reset Error: " + e.getMessage()));
+    });
+
+    addButton("Back to Login", this::showMemberLogin);
+}
+
+    private void showForgotUsername() {
+    setupLayout();
+
+    addText("FORGOT USERNAME", 24, Color.BLUE);
+    addText("तुमचा Username म्हणजे Registration वेळी वापरलेला Email आहे.", 16, Color.DKGRAY);
+
+    EditText email = addInput(
+            "Registered Email",
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+    );
+
+    addButton("Continue", () -> {
+        String em = text(email);
+
+        if (em.isEmpty()) {
+            toast("Registered Email टाका.");
+            return;
+        }
+
+        toast("तुमचा Login Username हा हाच Registered Email आहे: " + em);
+    });
+
+    addButton("Back to Login", this::showMemberLogin);
+}
+    
     private void login(EditText email, EditText password, boolean admin) {
         String em = text(email), pw = text(password);
         if (em.isEmpty() || pw.isEmpty()) { toast("Email आणि Password भरा"); return; }
