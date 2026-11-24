@@ -122,6 +122,16 @@ button {
         <span id="memberDistrict">-</span>
     </div>
 
+        <button onclick="loadMyLetters()">
+    My Appointment Letters
+</button>
+
+<div id="myLetters"></div>
+        <button onclick="showMyDigitalID()">
+    My Digital ID Card
+</button>
+
+<div id="digitalID" class="member-info"></div>
     <button onclick="logout()" class="logout-btn">
         Logout
     </button>
@@ -411,6 +421,99 @@ async function searchMember() {
         }
     } catch (error) {
         results.innerText = "Error: " + error.message;
+    }
+}
+    async function loadMyLetters() {
+    const results = document.getElementById("myLetters");
+    const user = auth.currentUser;
+
+    if (!user) {
+        results.innerText = "Please Login Again.";
+        return;
+    }
+
+    results.innerText = "Loading letters...";
+
+    try {
+        const snapshot = await db.collection("AppointmentLetters")
+            .where("memberUid", "==", user.uid)
+            .get();
+
+        results.innerHTML = "";
+
+        if (snapshot.empty) {
+            results.innerText = "Appointment Letter उपलब्ध नाही.";
+            return;
+        }
+
+        snapshot.forEach(doc => {
+            const letter = doc.data();
+
+            const card = document.createElement("div");
+            card.className = "member-info";
+
+            const title = document.createElement("h3");
+            title.textContent = letter.title || "Appointment Letter";
+
+            const body = document.createElement("p");
+            body.textContent = letter.body || "";
+
+            card.append(title, body);
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+        results.innerText = "Error: " + error.message;
+    }
+}
+    async function showMyDigitalID() {
+    const user = auth.currentUser;
+    const card = document.getElementById("digitalID");
+
+    if (!user) {
+        card.innerText = "Please Login Again.";
+        return;
+    }
+
+    card.innerText = "Loading ID Card...";
+
+    try {
+        const doc = await db.collection("Members")
+            .doc(user.uid).get();
+
+        if (!doc.exists) {
+            card.innerText = "Member record not found.";
+            return;
+        }
+
+        const member = doc.data();
+
+        if (member.status !== "approved") {
+            card.innerText = "Your membership is not approved.";
+            return;
+        }
+
+        card.innerHTML = "";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "IHRAO DIGITAL ID CARD";
+
+        const name = document.createElement("p");
+        name.textContent = "Name: " + (member.name || "-");
+
+        const id = document.createElement("p");
+        id.textContent = "Member ID: " + (member.memberId || "-");
+
+        const designation = document.createElement("p");
+        designation.textContent = "Designation: " + (member.designation || "-");
+
+        const district = document.createElement("p");
+        district.textContent = "District: " + (member.district || "-");
+
+        card.append(heading, name, id, designation, district);
+
+    } catch (error) {
+        card.innerText = "Error: " + error.message;
     }
 }
 </script>
