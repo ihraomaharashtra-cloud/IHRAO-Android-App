@@ -49,6 +49,32 @@ button {
     object-fit: contain;
 }
 #message { color: #b00020; }
+    .dashboard {
+    display: none;
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px #ccc;
+    text-align: left;
+}
+
+.dashboard h2 {
+    text-align: center;
+    color: #07519a;
+}
+
+.member-info {
+    padding: 12px;
+    margin: 8px 0;
+    background: #f0f4fa;
+    border-radius: 7px;
+}
+
+.logout-btn {
+    background: #b00020;
+}
 </style>
 </head>
 <body>
@@ -73,6 +99,67 @@ button {
     <p id="message"></p>
 </div>
 
+    <div class="dashboard" id="memberDashboard">
+    <h2>MEMBER DASHBOARD</h2>
+
+    <div class="member-info">
+        <b>Member Name:</b>
+        <span id="memberName">-</span>
+    </div>
+
+    <div class="member-info">
+        <b>Member ID:</b>
+        <span id="memberId">-</span>
+    </div>
+
+    <div class="member-info">
+        <b>Designation:</b>
+        <span id="memberDesignation">-</span>
+    </div>
+
+    <div class="member-info">
+        <b>District:</b>
+        <span id="memberDistrict">-</span>
+    </div>
+
+    <button onclick="logout()" class="logout-btn">
+        Logout
+    </button>
+</div>
+    <div class="dashboard" id="adminDashboard">
+
+    <h2>ADMIN DASHBOARD</h2>
+
+    <button onclick="loadMembers()">
+        All Members List
+    </button>
+
+    <button onclick="loadPendingMembers()">
+        New Member Approval
+    </button>
+
+    <button onclick="showMessage('Appointment Letter सुविधा पुढील टप्प्यात जोडू.')">
+        Appointment Letter
+    </button>
+
+    <button onclick="showMessage('Digital ID Card सुविधा पुढील टप्प्यात जोडू.')">
+        Digital ID Card
+    </button>
+
+    <input type="text" id="memberSearch"
+        placeholder="Search Member">
+
+    <button onclick="searchMember()">
+        Search Member
+    </button>
+
+    <div id="adminResults"></div>
+
+    <button onclick="logout()" class="logout-btn">
+        Logout
+    </button>
+
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -124,7 +211,21 @@ function memberLogin() {
             return;
         }
 
-        showMessage("Member Login Successful!");
+        document.getElementById("memberName").innerText =
+    doc.data().name || "-";
+
+document.getElementById("memberId").innerText =
+    doc.data().memberId || "-";
+
+document.getElementById("memberDesignation").innerText =
+    doc.data().designation || "-";
+
+document.getElementById("memberDistrict").innerText =
+    doc.data().district || "-";
+
+document.querySelector(".container").style.display = "none";
+
+document.getElementById("memberDashboard").style.display = "block";
     })
     .catch(error => showMessage(error.message));
 }
@@ -151,7 +252,9 @@ function adminLogin() {
             return;
         }
 
-        showMessage("Admin Login Successful!");
+        document.querySelector(".container").style.display = "none";
+
+        document.getElementById("adminDashboard").style.display = "block";
     })
     .catch(error => showMessage(error.message));
 }
@@ -168,7 +271,160 @@ function forgotPassword() {
     .then(() => showMessage("Password Reset Link Email वर पाठवली आहे."))
     .catch(error => showMessage(error.message));
 }
+    async function loadMembers() {
+    const results = document.getElementById("adminResults");
+    results.innerText = "Loading members...";
+
+    try {
+        const snapshot = await db.collection("Members").get();
+        results.innerHTML = "";
+
+        snapshot.forEach(doc => {
+            const member = doc.data();
+
+            const item = document.createElement("div");
+            item.className = "member-info";
+
+            const name = document.createElement("p");
+            name.textContent = "Name: " + (member.name || "-");
+
+            const id = document.createElement("p");
+            id.textContent = "Member ID: " + (member.memberId || "-");
+
+            const designation = document.createElement("p");
+            designation.textContent = "Designation: " + (member.designation || "-");
+
+            const district = document.createElement("p");
+            district.textContent = "District: " + (member.district || "-");
+
+            item.append(name, id, designation, district);
+            results.appendChild(item);
+        });
+
+        if (snapshot.empty) {
+            results.innerText = "No members found.";
+        }
+    } catch (error) {
+        results.innerText = "Error: " + error.message;
+    }
+}
+
+async function loadPendingMembers() {
+    const results = document.getElementById("adminResults");
+    results.innerText = "Loading pending members...";
+
+    try {
+        const snapshot = await db.collection("Members")
+            .where("status", "==", "pending").get();
+
+        results.innerHTML = "";
+
+        snapshot.forEach(doc => {
+            const member = doc.data();
+            const item = document.createElement("div");
+            item.className = "member-info";
+
+            const name = document.createElement("p");
+name.textContent = "Name: " + (member.name || "-");
+
+const memberId = document.createElement("p");
+memberId.textContent = "Member ID: " + (member.memberId || "-");
+
+const approveButton = document.createElement("button");
+approveButton.textContent = "Approve Member";
+approveButton.onclick = () => approveMember(doc.id);
+
+item.append(name, memberId, approveButton);
+results.appendChild(item);
+                
+                
+                
+
+            
+        });
+
+        if (snapshot.empty) {
+            results.innerText = "No pending members found.";
+        }
+    } catch (error) {
+        results.innerText = "Error: " + error.message;
+    }
+}
+
+    async function approveMember(uid) {
+    if (!confirm("हा Member Approve करायचा आहे का?")) {
+        return;
+    }
+
+    try {
+        await db.collection("Members").doc(uid).update({
+            status: "approved"
+        });
+
+        alert("Member Approved Successfully!");
+
+        loadPendingMembers();
+
+    } catch (error) {
+        alert("Approval Failed: " + error.message);
+    }
+}
+async function searchMember() {
+    const search = document.getElementById("memberSearch")
+        .value.trim().toLowerCase();
+
+    const results = document.getElementById("adminResults");
+
+    if (!search) {
+        results.innerText = "Member Name किंवा ID टाका.";
+        return;
+    }
+
+    results.innerText = "Searching...";
+
+    try {
+        const snapshot = await db.collection("Members").get();
+        results.innerHTML = "";
+        let found = 0;
+
+        snapshot.forEach(doc => {
+            const member = doc.data();
+
+            const name = (member.name || "").toLowerCase();
+            const memberId = (member.memberId || "").toLowerCase();
+
+            if (name.includes(search) || memberId.includes(search)) {
+                const item = document.createElement("div");
+                item.className = "member-info";
+                item.textContent =
+                    "Name: " + (member.name || "-") +
+                    " | Member ID: " + (member.memberId || "-") +
+                    " | District: " + (member.district || "-");
+
+                results.appendChild(item);
+                found++;
+            }
+        });
+
+        if (found === 0) {
+            results.innerText = "Member not found.";
+        }
+    } catch (error) {
+        results.innerText = "Error: " + error.message;
+    }
+}
 </script>
 
+function logout() {
+    auth.signOut().then(() => {
+        document.getElementById("memberDashboard").style.display = "none";
+        document.querySelector(".container").style.display = "block";
+
+        document.getElementById("email").value = "";
+        document.getElementById("password").value = "";
+
+        showMessage("Logout Successful!");
+    }).catch(error => showMessage(error.message));
+}    
 </body>
 </html>
