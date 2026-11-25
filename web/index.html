@@ -37,6 +37,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 .backcard h3{text-align:center}
 .letter-card{border:1px solid #ddd;padding:12px;border-radius:8px;margin:10px 0}
 .footer{text-align:center;color:#667;font-size:12px;margin:20px}
+@media(max-width:600px){body{padding:8px}.container,.dashboard{padding:14px;margin:10px auto}.logo-row img{height:64px}.idcard .details{flex-direction:column}.idcard .details img{width:110px;height:130px}}
 .hidden{display:none!important}
 </style>
 </head>
@@ -88,6 +89,16 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
         <p><b>Designation:</b> <span id="memberDesignation">-</span></p>
         <p><b>District:</b> <span id="memberDistrict">-</span></p>
         <p><b>Status:</b> <span id="memberStatus">-</span></p>
+    </div>
+
+    <div class="section">
+        <h3>Update Profile</h3>
+        <input id="profileName" placeholder="Full Name">
+        <input id="profilePhone" type="tel" placeholder="Mobile Number">
+        <input id="profileAddress" placeholder="Full Address">
+        <input id="profilePhoto" type="url" placeholder="Photo URL (if available)">
+        <button class="success" onclick="updateMemberProfile()">Save Profile</button>
+        <p id="profileMessage" class="message"></p>
     </div>
 
     <div class="section">
@@ -264,6 +275,49 @@ async function registerMember() {
     }
 }
 
+
+/* ---------- UPDATE MEMBER PROFILE ---------- */
+async function updateMemberProfile() {
+    const user = auth.currentUser;
+    const msg = document.getElementById("profileMessage");
+    const name = document.getElementById("profileName").value.trim();
+    const phone = document.getElementById("profilePhone").value.trim();
+    const address = document.getElementById("profileAddress").value.trim();
+    const photoUrl = document.getElementById("profilePhoto").value.trim();
+
+    if (!user) {
+        msg.textContent = "Please Login Again.";
+        return;
+    }
+    if (!name || !phone || !address) {
+        msg.textContent = "नाव, मोबाईल नंबर आणि पत्ता भरणे आवश्यक आहे.";
+        return;
+    }
+    if (photoUrl && !/^https:\/\/.+/i.test(photoUrl)) {
+        msg.textContent = "Photo URL https:// ने सुरू होणारी असावी.";
+        return;
+    }
+
+    try {
+        // Update only the profile fields permitted by the member Firestore rule.
+        await db.collection("Members").doc(user.uid).update({
+            name: name,
+            phone: phone,
+            address: address,
+            photoUrl: photoUrl
+        });
+
+        currentMemberData = {
+            ...(currentMemberData || {}),
+            name, phone, address, photoUrl
+        };
+        document.getElementById("memberName").textContent = name;
+        msg.textContent = "Profile यशस्वीपणे अपडेट झाले.";
+    } catch (error) {
+        msg.textContent = "Profile Update Error: " + error.message;
+    }
+}
+
 /* ---------- MEMBER LOGIN ---------- */
 
 async function memberLogin() {
@@ -301,6 +355,10 @@ async function memberLogin() {
         document.getElementById("memberDesignation").textContent = safe(data.designation) || "-";
         document.getElementById("memberDistrict").textContent = safe(data.district) || "-";
         document.getElementById("memberStatus").textContent = safe(data.status);
+        document.getElementById("profileName").value = safe(data.name);
+        document.getElementById("profilePhone").value = safe(data.phone);
+        document.getElementById("profileAddress").value = safe(data.address);
+        document.getElementById("profilePhoto").value = safe(data.photoUrl);
 
         hideAllPanels();
         document.getElementById("memberDashboard").style.display = "block";
@@ -547,6 +605,7 @@ async function createAppointmentLetter() {
             memberId: m.memberId || "",
             designation: m.designation || "",
             district: m.district || "",
+            memberPhotoUrl: m.photoUrl || "",
             title: title,
             body: body,
             letterDate: new Date().toLocaleDateString("en-IN"),
@@ -650,74 +709,117 @@ async function loadAdminLetters() {
 
 /* ---------- APPOINTMENT LETTER PDF ---------- */
 
-function downloadLetterPdf(letter) {
+async function downloadLetterPdf(letter) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF Library Load झाली नाही. Page Refresh करा.");
-        return;
+        alert("PDF Library Load झाली नाही. Page Refresh करा."); return;
     }
-
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
-
-    pdf.setDrawColor(0, 70, 130);
-    pdf.setLineWidth(1);
-    pdf.rect(10, 10, 190, 277);
-
-    pdf.setTextColor(0, 70, 130);
-    pdf.setFontSize(17);
-    pdf.text("INTERNATIONAL HUMAN RIGHTS", 105, 23, {align:"center"});
-    pdf.text("AMBASSADORS ORGANISATION", 105, 31, {align:"center"});
-
-    pdf.setFontSize(10);
-    pdf.setTextColor(60, 60, 60);
-    pdf.text("IHRAO | Official Member Appointment Letter", 105, 39, {align:"center"});
-
-    pdf.line(18, 44, 192, 44);
-
-    pdf.setFontSize(15);
-    pdf.setTextColor(0, 70, 130);
-    pdf.text(letter.title || "APPOINTMENT LETTER", 105, 56, {align:"center"});
-
-    pdf.setFontSize(11);
-    pdf.setTextColor(30, 30, 30);
-
-    const lines = [
-        "Date: " + (letter.letterDate || ""),
-        "Name: " + (letter.memberName || ""),
-        "Member ID: " + (letter.memberId || ""),
-        "Designation: " + (letter.designation || ""),
-        "District: " + (letter.district || "")
-    ];
-
-    let y = 70;
-    lines.forEach(line => {
-        pdf.text(line, 20, y);
-        y += 8;
-    });
-
-    y += 5;
-    const bodyLines = pdf.splitTextToSize(letter.body || "", 170);
-    bodyLines.forEach(line => {
-        if (y > 265) {
-            pdf.addPage();
-            pdf.setDrawColor(0, 70, 130);
-            pdf.rect(10, 10, 190, 277);
-            y = 25;
+    const pageW = 210, pageH = 297, margin = 12;
+    const blue = [0, 70, 130], teal = [0, 125, 150];
+    function frame(pageNo) {
+        pdf.setDrawColor(...teal); pdf.setLineWidth(0.8); pdf.rect(margin, margin, pageW-2*margin, pageH-2*margin);
+        pdf.setDrawColor(...blue); pdf.setLineWidth(0.25); pdf.rect(margin+2, margin+2, pageW-2*margin-4, pageH-2*margin-4);
+        pdf.setTextColor(130,130,130); pdf.setFontSize(8); pdf.text("IHRAO | Official Member Document", pageW/2, 287, {align:"center"});
+        pdf.text("Page " + pageNo, 192, 287, {align:"right"});
+    }
+    async function addImageFromUrl(path, x, y, w, h) {
+        if (!path) return false;
+        try {
+            const img = await new Promise((resolve, reject) => {
+                const i = new Image();
+                i.crossOrigin = "anonymous";
+                i.onload = () => resolve(i);
+                i.onerror = reject;
+                i.src = path;
+            });
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            canvas.getContext("2d").drawImage(img, 0, 0);
+            const dataUrl = canvas.toDataURL("image/png");
+            pdf.addImage(dataUrl, "PNG", x, y, w, h);
+            return true;
+        } catch (e) {
+            return false;
         }
-        pdf.text(line, 20, y);
-        y += 7;
+    }
+    async function addLogo(path, x, y, w, h) {
+        return addImageFromUrl(path, x, y, w, h);
+    }
+    frame(1);
+    await addLogo("ihrao_logo.png", 82, 16, 46, 30);
+    await addLogo("iso_logo.png", 18, 18, 28, 25);
+    await addLogo("aiaf_logo.png", 164, 18, 28, 25);
+    pdf.setTextColor(...blue); pdf.setFont("helvetica","bold"); pdf.setFontSize(14);
+    pdf.text("INTERNATIONAL HUMAN RIGHTS", pageW/2, 51, {align:"center"});
+    pdf.text("AMBASSADORS ORGANISATION", pageW/2, 58, {align:"center"});
+    pdf.setFont("helvetica","normal"); pdf.setFontSize(8.5); pdf.text("Official Member Appointment Letter", pageW/2, 64, {align:"center"});
+    pdf.setDrawColor(...teal); pdf.line(18, 68, 192, 68);
+    pdf.setFont("helvetica","bold"); pdf.setFontSize(14); pdf.text(letter.title || "APPOINTMENT LETTER", pageW/2, 78, {align:"center"});
+    pdf.setFont("helvetica","normal"); pdf.setTextColor(35,35,35); pdf.setFontSize(10.5);
+    const details = ["Date: " + (letter.letterDate || ""), "Name: " + (letter.memberName || ""), "Member ID: " + (letter.memberId || ""), "Designation: " + (letter.designation || ""), "District: " + (letter.district || "")];
+    let y = 89;
+    // Reserve a fixed photo area so the member photo never pushes text outside the A4 page.
+    const photoAdded = await addImageFromUrl(letter.memberPhotoUrl || letter.photoUrl || "", 158, 86, 32, 38);
+    details.forEach(line => {
+        const wrapped = pdf.splitTextToSize(line, photoAdded ? 125 : 168);
+        pdf.text(wrapped, 20, y);
+        y += wrapped.length * 6 + 1;
     });
+    y += 4;
+    const body = pdf.splitTextToSize(letter.body || "", 168);
+    for (const line of body) {
+        if (y > 265) { pdf.addPage(); frame(2); y = 25; }
+        pdf.text(line, 20, y);
+        y += 6;
+    }
+    // Signature section on page 1 if space, otherwise page 2
+    if(y>242){pdf.addPage();frame(2); y=30;}
+    y+=12; pdf.setFont("helvetica","bold"); pdf.setFontSize(9.5);
+    pdf.text("Authorised Signatory", 155, y, {align:"center"});
+    pdf.setFont("helvetica","normal"); pdf.text("International Human Rights Ambassadors Organisation", pageW/2, Math.min(y+10,270), {align:"center"});
+    // Continuation page with responsibilities / terms text when supplied
+    if(letter.continuedBody || letter.terms || letter.responsibilities){
+        pdf.addPage(); frame(2); await addLogo("ihrao_logo.png", 85, 17, 40, 25);
+        pdf.setTextColor(...blue); pdf.setFont("helvetica","bold"); pdf.setFontSize(13); pdf.text("APPOINTMENT LETTER — CONTINUED", pageW/2, 48, {align:"center"});
+        pdf.setTextColor(30,30,30); pdf.setFont("helvetica","normal"); pdf.setFontSize(10); let yy=62;
+        const continuation=[letter.continuedBody||"", letter.responsibilities||"", letter.terms||""];
+        for(const block of continuation){ if(!block) continue; const ls=pdf.splitTextToSize(block,168); for(const line of ls){if(yy>260){pdf.addPage();frame(3);yy=25;}pdf.text(line,20,yy);yy+=6;} yy+=5;}
+    }
+    pdf.save("IHRAO_Appointment_Letter_" + (letter.memberId || "Member") + ".pdf");
+}
 
-    y += 18;
-    if (y > 265) {
-        pdf.addPage();
-        y = 30;
+
+/* ---------- QR LIBRARY LOADER ---------- */
+async function ensureQRCodeLibrary() {
+    if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+        return window.QRCode;
     }
 
-    pdf.text("Authorised Signatory", 145, y);
-    pdf.text("International Human Rights Ambassadors Organisation", 105, 280, {align:"center"});
+    const sources = [
+        "https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js",
+        "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"
+    ];
 
-    pdf.save("IHRAO_Appointment_Letter_" + (letter.memberId || "Member") + ".pdf");
+    for (const src of sources) {
+        try {
+            await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = src;
+                script.async = true;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error("QR library load failed"));
+                document.head.appendChild(script);
+            });
+            if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+                return window.QRCode;
+            }
+        } catch (e) {
+            // Try the next CDN source.
+        }
+    }
+    throw new Error("QR Code Library लोड झाली नाही. Internet connection तपासा आणि पुन्हा प्रयत्न करा.");
 }
 
 /* ---------- DIGITAL ID CARD ---------- */
@@ -789,7 +891,8 @@ async function showMyDigitalID() {
         qrImage.alt = "Member ID QR Code";
 
         if (m.memberId) {
-            currentIdQr = await QRCode.toDataURL(m.memberId);
+            const qrLib = await ensureQRCodeLibrary();
+            currentIdQr = await qrLib.toDataURL(String(m.memberId), { width: 240, margin: 1 });
             qrImage.src = currentIdQr;
         }
 
