@@ -802,7 +802,7 @@ async function ensureQRCodeLibrary() {
     const sources = [
         "https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"
     ];
-
+    
     for (const src of sources) {
         try {
             await new Promise((resolve, reject) => {
