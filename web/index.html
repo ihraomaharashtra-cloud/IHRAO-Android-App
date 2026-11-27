@@ -792,16 +792,14 @@ async function downloadLetterPdf(letter) {
 
 
 /* ---------- QR LIBRARY LOADER ---------- */
+
 async function ensureQRCodeLibrary() {
     if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
         return window.QRCode;
     }
 
     const sources = [
-    "https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"
-];
-        
-        
+        "https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"
     ];
 
     for (const src of sources) {
@@ -814,6 +812,7 @@ async function ensureQRCodeLibrary() {
                 script.onerror = () => reject(new Error("QR library load failed"));
                 document.head.appendChild(script);
             });
+
             if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
                 return window.QRCode;
             }
@@ -821,6 +820,7 @@ async function ensureQRCodeLibrary() {
             // Try the next CDN source.
         }
     }
+
     throw new Error("QR Code Library लोड झाली नाही. Internet connection तपासा आणि पुन्हा प्रयत्न करा.");
 }
 
