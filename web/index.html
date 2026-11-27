@@ -28,8 +28,15 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .idcard{max-width:650px;margin:15px auto;background:#fff;border:3px solid #87cefa;border-radius:15px;padding:18px;text-align:center;color:#123}
 .idcard h3{margin:5px;color:#004682}
-.idcard-logo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 auto 12px;max-width:520px}
-.idcard-logo-row img{width:29%;height:62px;object-fit:contain}
+ .idcard-logo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 auto 12px;max-width:520px}
+.idcard-logo-row img{width:29%;height:54px;object-fit:contain}
+.idcard .details{display:flex;gap:12px;align-items:center;text-align:left;margin:12px 0}
+.idcard .details .data{flex:1;overflow-wrap:anywhere}
+.idcard-photo-wrap{position:relative;flex:0 0 118px;width:118px;height:138px;margin-left:auto}
+.idcard-photo-wrap .member-photo{width:100%;height:100%;object-fit:cover;border:1px solid #aaa;border-radius:3px}
+.idcard-photo-wrap .photo-corner-logo{position:absolute;right:-8px;top:-8px;width:38px;height:38px;object-fit:contain;background:#fff;border:1px solid #87cefa;border-radius:50%;padding:2px;box-shadow:0 1px 4px #999}
+.idcard .reg-number{font-weight:bold;color:#064b7d}
+@media(max-width:600px){.idcard .details{flex-direction:row}.idcard-photo-wrap{flex-basis:95px;width:95px;height:115px}.idcard-photo-wrap .photo-corner-logo{width:32px;height:32px}}
 .idcard .reg-number{font-weight:bold;color:#064b7d}
 .idcard .signatory{margin-top:14px;font-weight:bold}
 .idcard .details{display:flex;gap:12px;align-items:center;text-align:left;margin:12px 0}
@@ -721,90 +728,58 @@ async function downloadLetterPdf(letter) {
     }
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
-    const pageW = 210, pageH = 297, margin = 12;
-    const blue = [0, 70, 130], teal = [0, 125, 150];
-    function frame(pageNo) {
-        pdf.setDrawColor(...teal); pdf.setLineWidth(0.8); pdf.rect(margin, margin, pageW-2*margin, pageH-2*margin);
-        pdf.setDrawColor(...blue); pdf.setLineWidth(0.25); pdf.rect(margin+2, margin+2, pageW-2*margin-4, pageH-2*margin-4);
-        pdf.setTextColor(130,130,130); pdf.setFontSize(8); pdf.text("IHRAO | Official Member Document", pageW/2, 287, {align:"center"});
-        pdf.text("Page " + pageNo, 192, 287, {align:"right"});
+    const blue=[0,70,130], teal=[0,125,150];
+    let pageNo=1, y=78;
+    function frame() {
+        pdf.setDrawColor(...teal); pdf.setLineWidth(0.8); pdf.rect(12,12,186,273);
+        pdf.setDrawColor(...blue); pdf.setLineWidth(0.25); pdf.rect(14,14,182,269);
+        pdf.setFont("helvetica","normal"); pdf.setFontSize(8); pdf.setTextColor(125,125,125);
+        pdf.text("IHRAO | Official Member Document",105,289,{align:"center"});
+        pdf.text("Page "+pageNo,190,289,{align:"right"});
     }
-    async function addImageFromUrl(path, x, y, w, h) {
-        if (!path) return false;
+    async function addImg(path,x,yy,w,h) {
         try {
-            const img = await new Promise((resolve, reject) => {
-                const i = new Image();
-                i.crossOrigin = "anonymous";
-                i.onload = () => resolve(i);
-                i.onerror = reject;
-                i.src = path;
-            });
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            canvas.getContext("2d").drawImage(img, 0, 0);
-            const dataUrl = canvas.toDataURL("image/png");
-            pdf.addImage(dataUrl, "PNG", x, y, w, h);
-            return true;
-        } catch (e) {
-            return false;
-        }
+            const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=reject;el.src=path;});
+            const c=document.createElement("canvas"); c.width=img.naturalWidth||img.width; c.height=img.naturalHeight||img.height;
+            c.getContext("2d").drawImage(img,0,0); pdf.addImage(c.toDataURL("image/png"),"PNG",x,yy,w,h); return true;
+        } catch(e) { console.warn("Image could not be loaded:",path); return false; }
     }
-    async function addLogo(path, x, y, w, h) {
-        return addImageFromUrl(path, x, y, w, h);
+    async function header() {
+        frame();
+        await addImg("iso_logo.png",18,17,27,23);
+        await addImg("ihrao_logo.png",87,16,36,24);
+        await addImg("aiaf_logo.png",165,17,27,23);
+        pdf.setTextColor(...blue); pdf.setFont("helvetica","bold"); pdf.setFontSize(13);
+        pdf.text("INTERNATIONAL HUMAN RIGHTS",105,48,{align:"center"});
+        pdf.text("AMBASSADORS ORGANISATION",105,55,{align:"center"});
+        pdf.setFont("helvetica","normal"); pdf.setFontSize(8.5);
+        pdf.text("Official Member Appointment Letter",105,61,{align:"center"});
+        pdf.setDrawColor(...teal); pdf.line(18,66,192,66);
     }
-    frame(1);
-    await addLogo("ihrao_logo.png", 82, 16, 46, 30);
-    await addLogo("iso_logo.png", 18, 18, 28, 25);
-    await addLogo("aiaf_logo.png", 164, 18, 28, 25);
-    pdf.setTextColor(...blue); pdf.setFont("helvetica","bold"); pdf.setFontSize(14);
-    pdf.text("INTERNATIONAL HUMAN RIGHTS", pageW/2, 51, {align:"center"});
-    pdf.text("AMBASSADORS ORGANISATION", pageW/2, 58, {align:"center"});
-    pdf.setFont("helvetica","normal"); pdf.setFontSize(8.5); pdf.text("Official Member Appointment Letter", pageW/2, 64, {align:"center"});
-    pdf.setDrawColor(...teal); pdf.line(18, 68, 192, 68);
-    pdf.setFont("helvetica","bold"); pdf.setFontSize(14); pdf.text(letter.title || "APPOINTMENT LETTER", pageW/2, 78, {align:"center"});
-    pdf.setFont("helvetica","normal"); pdf.setTextColor(35,35,35); pdf.setFontSize(10.5);
-    const details = ["Date: " + (letter.letterDate || ""), "Name: " + (letter.memberName || ""), "Member ID: " + (letter.memberId || ""), "Designation: " + (letter.designation || ""), "District: " + (letter.district || "")];
-    let y = 89;
-    // Reserve a fixed photo area so the member photo never pushes text outside the A4 page.
-    const photoAdded = await addImageFromUrl(letter.memberPhotoUrl || letter.photoUrl || "", 158, 86, 32, 38);
-    details.forEach(line => {
-        const wrapped = pdf.splitTextToSize(line, photoAdded ? 125 : 168);
-        pdf.text(wrapped, 20, y);
-        y += wrapped.length * 6 + 1;
-    });
-    y += 4;
-    const body = pdf.splitTextToSize(letter.body || "", 168);
-    for (const line of body) {
-        if (y > 268) {
-            pdf.addPage(); frame(2);
-            await addLogo("iso_logo.png", 18, 18, 28, 25);
-            await addLogo("ihrao_logo.png", 82, 16, 46, 30);
-            await addLogo("aiaf_logo.png", 164, 18, 28, 25);
-            y = 58;
-        }
-        pdf.text(line, 20, y);
-        y += 6;
+    async function nextPage(){pdf.addPage();pageNo++;await header();y=77;}
+    await header();
+    pdf.setTextColor(...blue);pdf.setFont("helvetica","bold");pdf.setFontSize(14);
+    pdf.text(letter.title||"APPOINTMENT LETTER",105,y,{align:"center"});y+=12;
+    pdf.setTextColor(30,30,30);pdf.setFont("helvetica","normal");pdf.setFontSize(10.5);
+    const fields=["Date: "+(letter.letterDate||""),"Name: "+(letter.memberName||""),"Member ID: "+(letter.memberId||""),"Designation: "+(letter.designation||""),"District: "+(letter.district||"")];
+    const hasPhoto=!!(letter.memberPhotoUrl||letter.photoUrl);
+    if(hasPhoto){await addImg(letter.memberPhotoUrl||letter.photoUrl,158,76,30,36);await addImg("ihrao_logo.png",181,72,13,13);}
+    for(const field of fields){const lines=pdf.splitTextToSize(field,hasPhoto?125:170);pdf.text(lines,20,y);y+=lines.length*5.5+1.5;}
+    y+=6;
+    const paragraphs=String(letter.body||"").replace(/\r/g,"").split(/\n+/).map(v=>v.trim()).filter(Boolean);
+    pdf.setFontSize(10.5);
+    for(const paragraph of paragraphs){
+        const lines=pdf.splitTextToSize(paragraph,168);
+        for(const line of lines){if(y>272)await nextPage();pdf.text(line,20,y);y+=5.7;}
+        y+=3;
     }
-    // Signature section on page 1 if space, otherwise page 2
-    if(y>242){pdf.addPage();frame(2); y=30;}
-    y+=12; pdf.setFont("helvetica","bold"); pdf.setFontSize(9.5);
-    pdf.text("Authorised Signatory", 155, y, {align:"center"});
-    pdf.setFont("helvetica","normal"); pdf.text("International Human Rights Ambassadors Organisation", pageW/2, Math.min(y+10,270), {align:"center"});
-    // Continuation page with responsibilities / terms text when supplied
-    if(letter.continuedBody || letter.terms || letter.responsibilities){
-        pdf.addPage(); frame(2);
-        await addLogo("iso_logo.png", 18, 18, 28, 25);
-        await addLogo("ihrao_logo.png", 82, 16, 46, 30);
-        await addLogo("aiaf_logo.png", 164, 18, 28, 25);
-        pdf.setTextColor(...blue); pdf.setFont("helvetica","bold"); pdf.setFontSize(13); pdf.text("APPOINTMENT LETTER — CONTINUED", pageW/2, 48, {align:"center"});
-        pdf.setTextColor(30,30,30); pdf.setFont("helvetica","normal"); pdf.setFontSize(10); let yy=62;
-        const continuation=[letter.continuedBody||"", letter.responsibilities||"", letter.terms||""];
-        for(const block of continuation){ if(!block) continue; const ls=pdf.splitTextToSize(block,168); for(const line of ls){if(yy>260){pdf.addPage();frame(3);yy=25;}pdf.text(line,20,yy);yy+=6;} yy+=5;}
-    }
-    pdf.save("IHRAO_Appointment_Letter_" + (letter.memberId || "Member") + ".pdf");
+    if(y>255)await nextPage();
+    y+=8;pdf.setFont("helvetica","bold");pdf.setFontSize(10);
+    pdf.text("Authorised Signatory",150,y,{align:"center"});
+    pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+    pdf.text("International Human Rights Ambassadors Organisation",105,y+7,{align:"center"});
+    pdf.save("IHRAO_Appointment_Letter_"+(letter.memberId||"Member")+".pdf");
 }
-
 
 /* ---------- QR LIBRARY LOADER ---------- */
 async function ensureQRCodeLibrary() {
@@ -888,9 +863,24 @@ async function showMyDigitalID() {
         const details = document.createElement("div");
         details.className = "details";
 
+        const photoWrap = document.createElement("div");
+        photoWrap.className = "idcard-photo-wrap";
+
         const photo = document.createElement("img");
+        photo.className = "member-photo";
         photo.alt = "Member Photo";
-        photo.src = m.photoUrl || "ihrao_logo.png";
+        photo.src = m.photoUrl || "";
+        photo.onerror = () => {
+            photo.removeAttribute("src");
+            photo.alt = "Member photo not uploaded";
+            photo.style.background = "#f2f6fa";
+        };
+
+        const photoCornerLogo = document.createElement("img");
+        photoCornerLogo.className = "photo-corner-logo";
+        photoCornerLogo.src = "ihrao_logo.png";
+        photoCornerLogo.alt = "IHRAO Logo";
+        photoWrap.append(photo, photoCornerLogo);
 
         const data = document.createElement("div");
         data.className = "data";
@@ -901,7 +891,7 @@ async function showMyDigitalID() {
         addText(data, "District", m.district);
         addText(data, "MCA Registration No.", m.mcaRegistrationNo || "U85300PN2020NPL196631");
 
-        details.append(data, photo);
+        details.append(data, photoWrap);
 
         const qrImage = document.createElement("img");
         qrImage.className = "qr";
@@ -1016,9 +1006,9 @@ async function downloadMyIdPdf() {
         } catch (e) { console.warn("Logo load failed:", path, e); return false; }
     }
     async function addThreeLogos(y) {
-        await addLocalImage("iso_logo.png", 38, y, 30, 20);
-        await addLocalImage("ihrao_logo.png", 88, y-2, 34, 23);
-        await addLocalImage("aiaf_logo.png", 142, y, 30, 20);
+        await addLocalImage("iso_logo.png", 38, y, 26, 17);
+        await addLocalImage("ihrao_logo.png", 90, y-1, 30, 19);
+        await addLocalImage("aiaf_logo.png", 146, y, 26, 17);
     }
 
     function drawFrame() {
@@ -1032,16 +1022,16 @@ async function downloadMyIdPdf() {
     await addThreeLogos(42);
 
     pdf.setTextColor(0, 70, 130);
+    pdf.setFontSize(13);
+    pdf.text("INTERNATIONAL HUMAN RIGHTS", 105, 68, {align:"center"});
+    pdf.text("AMBASSADORS ORGANISATION", 105, 76, {align:"center"});
     pdf.setFontSize(15);
-    pdf.text("INTERNATIONAL HUMAN RIGHTS", 105, 52, {align:"center"});
-    pdf.text("AMBASSADORS ORGANISATION", 105, 61, {align:"center"});
-    pdf.setFontSize(17);
-    pdf.text("MEMBER IDENTITY CARD", 105, 82, {align:"center"});
+    pdf.text("MEMBER IDENTITY CARD", 105, 91, {align:"center"});
 
     pdf.setTextColor(30, 30, 30);
-    pdf.setFontSize(12);
+    pdf.setFontSize(10.5);
 
-    let y = 101;
+    let y = 108;
     [
         "Name: " + safe(m.name),
         "Member ID: " + safe(m.memberId),
@@ -1049,21 +1039,27 @@ async function downloadMyIdPdf() {
         "District: " + safe(m.district),
         "MCA Registration No.: " + safe(m.mcaRegistrationNo || "U85300PN2020NPL196631")
     ].forEach(line => {
-        const lines = pdf.splitTextToSize(line, 128);
-        pdf.text(lines, 38, y);
-        y += lines.length * 7 + 4;
+        const lines = pdf.splitTextToSize(line, 96);
+        pdf.text(lines, 34, y);
+        y += lines.length * 6 + 3;
     });
 
+    // Member photograph with a small IHRAO logo badge at its top-right corner.
+    if (m.photoUrl) {
+        await addLocalImage(m.photoUrl, 143, 105, 30, 38);
+        await addLocalImage("ihrao_logo.png", 166, 101, 13, 13);
+    }
+
     if (currentIdQr) {
-        pdf.addImage(currentIdQr, "PNG", 82, 155, 40, 40);
-        pdf.setFontSize(10);
-        pdf.text("SCAN FOR MEMBER ID", 105, 201, {align:"center"});
+        pdf.addImage(currentIdQr, "PNG", 85, 174, 34, 34);
+        pdf.setFontSize(9);
+        pdf.text("SCAN FOR MEMBER ID", 102, 213, {align:"center"});
     }
 
     pdf.setFontSize(10);
-    pdf.text("Email: info@ihrao.uk", 105, 220, {align:"center"});
-    pdf.text("Website: www.ihrao.uk", 105, 228, {align:"center"});
-    pdf.text("Authorised Signatory - IHRAO", 105, 244, {align:"center"});
+    pdf.text("Email: info@ihrao.uk", 105, 229, {align:"center"});
+    pdf.text("Website: www.ihrao.uk", 105, 236, {align:"center"});
+    pdf.text("Authorised Signatory - IHRAO", 105, 246, {align:"center"});
 
     // BACK
     pdf.addPage();
