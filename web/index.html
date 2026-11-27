@@ -167,7 +167,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -181,7 +181,9 @@ const firebaseConfig = {
     measurementId: "G-9ZSYSVKBHV"
 };
 
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 
 const auth = firebase.auth();
 const db = firebase.firestore();
@@ -792,7 +794,6 @@ async function downloadLetterPdf(letter) {
 
 
 /* ---------- QR LIBRARY LOADER ---------- */
-
 async function ensureQRCodeLibrary() {
     if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
         return window.QRCode;
