@@ -1562,7 +1562,7 @@ async function showMyDigitalID() {
 
         if (m.memberId) {
             const qrLib = await ensureQRCodeLibrary();
-            currentIdQr = await qrLib.toDataURL(String(m.memberId), { width: 240, margin: 1 });
+            currentIdQr = await qrLib.toDataURL("https://www.ihrao.uk/?memberId=" + encodeURIComponent(m.memberId), {width:240,margin:1});
             qrImage.src = currentIdQr;
         }
 
