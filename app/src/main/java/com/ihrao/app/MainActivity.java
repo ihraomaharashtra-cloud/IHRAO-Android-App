@@ -474,11 +474,25 @@ private void showDigitalId(DocumentSnapshot doc) {
     ImageView qrView = new ImageView(this);
 
     try {
-        String id = safe(doc, "memberId");
+        
+String id = safe(doc, "memberId");
 
-        if (!id.isEmpty()) {
-            BitMatrix matrix = new QRCodeWriter().encode(
-                    id, BarcodeFormat.QR_CODE, 300, 300);
+if (!id.isEmpty()) {
+
+    String qrContent =
+            "https://www.ihrao.uk/?memberId=" + Uri.encode(id);
+
+    BitMatrix matrix = new QRCodeWriter().encode(
+            qrContent,
+            BarcodeFormat.QR_CODE,
+            300,
+            300
+    );
+
+
+        
+    
+                    
 
             Bitmap qrBitmap = Bitmap.createBitmap(
                     300, 300, Bitmap.Config.ARGB_8888);
