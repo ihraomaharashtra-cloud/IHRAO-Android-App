@@ -44,7 +44,44 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 
 <body>
 
-<!-- LOGIN / REGISTRATION -->
+<!-- PUBLIC QR VERIFICATION -->
+<div class="container hidden" id="publicVerification"
+     style="max-width:650px;text-align:left">
+
+    <div class="logo-row">
+        <img src="iso_logo.png" alt="ISO Logo">
+        <img src="ihrao_logo.png" alt="IHRAO Logo">
+        <img src="aiaf_logo.png" alt="AIAF Logo">
+    </div>
+
+    <h2>INTERNATIONAL HUMAN RIGHTS
+    AMBASSADORS ORGANISATION</h2>
+
+    <h3>OFFICIAL MEMBER VERIFICATION</h3>
+
+    <div id="verificationResult" class="info">
+        सदस्याची माहिती तपासत आहे...
+    </div>
+</div>    
+
+<!-- PUBLIC QR VERIFICATION -->
+<div class="container hidden" id="publicVerification"
+     style="max-width:650px;text-align:left">
+
+    <h2 style="text-align:center;">
+        INTERNATIONAL HUMAN RIGHTS AMBASSADORS ORGANISATION
+    </h2>
+
+    <h3 style="text-align:center;">
+        OFFICIAL MEMBER VERIFICATION
+    </h3>
+
+    <div id="verificationResult" class="info">
+        सदस्याची माहिती तपासत आहे...
+    </div>
+</div>    
+   
+    <!-- LOGIN / REGISTRATION -->
 <div class="container" id="loginPanel">
     <div class="logo-row">
         <img src="iso_logo.png" alt="ISO Logo">
@@ -188,7 +225,88 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-let currentMember = null;
+async function showPublicMemberFromQr() {
+    const params = new URLSearchParams(window.location.search);
+    const memberId = params.get("memberId");
+
+    if (!memberId) return;
+
+    document.getElementById("loginPanel")?.classList.add("hidden");
+    document.getElementById("registrationPanel")?.classList.add("hidden");
+
+    const panel = document.getElementById("publicVerification");
+    const result = document.getElementById("verificationResult");
+
+    if (!panel || !result) {
+        alert("Public Verification HTML section सापडत नाही.");
+        return;
+    }
+
+    panel.classList.remove("hidden");
+    result.textContent = "सदस्याची माहिती तपासत आहे...";
+
+    try {
+        const doc = await db.collection("PublicMembers")
+            .doc(memberId.trim()).get();
+
+        if (!doc.exists) {
+            result.textContent = "हा Member ID उपलब्ध नाही.";
+            return;
+        }
+
+        const m = doc.data();
+
+        if (m.status !== "approved") {
+            result.textContent = "हा सदस्य मंजूर केलेला नाही.";
+            return;
+        }
+
+        result.innerHTML = "";
+
+        if (m.photoUrl) {
+            const photo = document.createElement("img");
+            photo.src = m.photoUrl;
+            photo.alt = "Member Photo";
+            photo.style.cssText =
+                "width:130px;height:155px;object-fit:cover;display:block;margin:10px auto;";
+            result.appendChild(photo);
+        }
+
+        const heading = document.createElement("h3");
+        heading.textContent = "MEMBER DETAILS";
+        result.appendChild(heading);
+
+        addText(result, "Member Name", m.name);
+        addText(result, "Member ID", m.memberId || memberId);
+        addText(result, "Designation", m.designation);
+        addText(result, "District", m.district);
+        addText(result, "Status", "APPROVED");
+
+        const org = document.createElement("h3");
+        org.textContent = "ORGANISATION DETAILS";
+        result.appendChild(org);
+
+        addText(result, "Organisation",
+            "International Human Right Ambassadors Organization");
+        addText(result, "International Office",
+            "110 - Roehampton, Vale London, United Kingdom.");
+        addText(result, "Head Office",
+            "A-5B /154 Shanti Kunj Paschim Vihar West New Delhi - 63.");
+        addText(result, "Pune Office",
+            "20 / 22, Vijaynagar Dighi, Pune - 15.");
+        addText(result, "ISO", "ISO - 9001:2015");
+        addText(result, "Registration Number",
+            "U85300PN2020NPL196631");
+        addText(result, "Unique ID", "MH/2021/0276204");
+        addText(result, "Official Email", "info@ihrao.uk");
+        addText(result, "Website", "www.ihrao.uk");
+
+    } catch (error) {
+        result.textContent = "Verification Error: " + error.message;
+    }
+}    
+
+    let currentMember = null;
 let currentMemberData = null;
 let currentIdQr = "";
 
@@ -1170,6 +1288,9 @@ async function logout() {
         showMessage(error.message);
     }
 }
+
+showPublicMemberFromQr();    
+
 </script>
 
 <div class="footer">
