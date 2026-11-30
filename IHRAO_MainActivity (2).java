@@ -248,9 +248,16 @@ public class MainActivity extends Activity {
         addText("District: " + safe(doc, "district"), 16, Color.BLACK);
         ImageView qrView = new ImageView(this);
         try {
-            String id = safe(doc, "memberId");
-            if (!id.isEmpty()) {
-                BitMatrix matrix = new QRCodeWriter().encode(id, BarcodeFormat.QR_CODE, 500, 500);
+String id = safe(doc, "memberId");
+if (!id.isEmpty()) {
+    String qrContent = "https://www.ihrao.uk/?memberId=" + Uri.encode(id);
+
+    BitMatrix matrix = new QRCodeWriter().encode(
+            qrContent,
+            BarcodeFormat.QR_CODE,
+            500,
+            500
+    );
                 Bitmap bitmap = Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888);
                 for (int x = 0; x < 500; x++) {
                     for (int y = 0; y < 500; y++) bitmap.setPixel(x, y, matrix.get(x, y) ? Color.BLACK : Color.WHITE);
@@ -262,7 +269,7 @@ public class MainActivity extends Activity {
         } catch (WriterException e) {
             toast("QR तयार करता आला नाही: " + e.getMessage());
         }
-        addText("टीप: QR मध्ये फक्त Member ID आहे. अधिकृत पडताळणीसाठी स्वतंत्र verification व्यवस्था आवश्यक आहे.", 13, Color.DKGRAY);
+        addText("टीप: QR Scan केल्यावर IHRAO Website वर सदस्याची पडताळणी करता येईल.", 13, Color.DKGRAY);
         addButton("Back to Profile", () -> reloadMemberProfile());
     }
 
