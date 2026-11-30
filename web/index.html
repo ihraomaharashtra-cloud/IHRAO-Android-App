@@ -1278,8 +1278,12 @@ async function showMyDigitalID() {
 
         if (m.memberId) {
             const qrLib = await ensureQRCodeLibrary();
+            const verificationUrl =
+                window.location.origin + "/?memberId=" +
+                encodeURIComponent(String(m.memberId).trim());
+
             currentIdQr = await qrLib.toDataURL(
-                String(m.memberId),
+                verificationUrl,
                 { width: 240, margin: 1 }
             );
             qrImage.src = currentIdQr;
@@ -1968,7 +1972,12 @@ async function logout() {
     }
 }
 
- showPublicMemberFromQr();
+// QR verification सुरू करण्यापूर्वी पेजचे HTML पूर्ण तयार होऊ द्या.
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showPublicMemberFromQr);
+} else {
+    showPublicMemberFromQr();
+}
 
 </script>
 
