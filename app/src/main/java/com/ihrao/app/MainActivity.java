@@ -420,8 +420,8 @@ private void showDigitalId(DocumentSnapshot doc) {
     photoView.setScaleType(ImageView.ScaleType.CENTER_CROP);
     photoView.setImageResource(android.R.drawable.ic_menu_camera);
 
-    LinearLayout.LayoutParams photoParams =
-            new LinearLayout.LayoutParams(115, 135);
+   LinearLayout.LayoutParams photoParams =
+        new LinearLayout.LayoutParams(150, 180);
     photoParams.setMargins(0, 5, 0, 5);
     rightColumn.addView(photoView, photoParams);
 
