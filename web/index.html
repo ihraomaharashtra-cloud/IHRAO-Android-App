@@ -496,24 +496,51 @@ async function loadPendingMembers() {
     }
 }
 
+
 async function approveMember(uid) {
     const memberId = prompt("या सदस्याचा Member ID टाका:");
     if (!memberId || !memberId.trim()) return;
 
+    const cleanMemberId = memberId.trim();
     const designation = prompt("Designation टाका:") || "";
     const district = prompt("District टाका:") || "";
 
     if (!confirm("हा Member Approve करायचा आहे का?")) return;
 
     try {
-        await db.collection("Members").doc(uid).update({
+        const memberRef = db.collection("Members").doc(uid);
+        const publicRef = db.collection("PublicMembers").doc(cleanMemberId);
+
+        const memberDoc = await memberRef.get();
+
+        if (!memberDoc.exists) {
+            alert("Member record सापडला नाही.");
+            return;
+        }
+
+        const member = memberDoc.data();
+        const batch = db.batch();
+
+        batch.update(memberRef, {
             status: "approved",
-            memberId: memberId.trim(),
+            memberId: cleanMemberId,
             designation: designation.trim(),
             district: district.trim(),
             approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
             approvedBy: auth.currentUser.uid
         });
+
+        batch.set(publicRef, {
+            uid: uid,
+            memberId: cleanMemberId,
+            name: member.name || "",
+            designation: designation.trim(),
+            district: district.trim(),
+            photoUrl: member.photoUrl || "",
+            status: "approved"
+        });
+
+        await batch.commit();
 
         alert("Member Approved Successfully!");
         loadPendingMembers();
@@ -523,6 +550,7 @@ async function approveMember(uid) {
         alert("Approval Failed: " + error.message);
     }
 }
+
 
 /* ---------- SEARCH MEMBER ---------- */
 
