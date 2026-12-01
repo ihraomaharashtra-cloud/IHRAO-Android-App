@@ -360,7 +360,8 @@ private void showDigitalId(DocumentSnapshot doc) {
     frontBorder.setCornerRadius(18);
     frontBorder.setStroke(4, lightBlue);
     front.setBackground(frontBorder);
-
+    front.setBackground(createIdWatermarkBackground());
+    
     addIdCardText(front, "INTERNATIONAL HUMAN RIGHTS",
             16, blue, true);
     addIdCardText(front, "AMBASSADORS ORGANISATION",
@@ -562,7 +563,8 @@ private void showDigitalId(DocumentSnapshot doc) {
     backBorder.setCornerRadius(18);
     backBorder.setStroke(4, lightBlue);
     back.setBackground(backBorder);
-
+    back.setBackground(createIdWatermarkBackground());
+    
     addIdCardText(back, "INTERNATIONAL HUMAN RIGHTS",
             16, blue, true);
     addIdCardText(back, "AMBASSADORS ORGANISATION",
