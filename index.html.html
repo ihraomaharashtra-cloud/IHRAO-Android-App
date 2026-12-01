@@ -113,6 +113,10 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 <body>
 
 <!-- PUBLIC QR VERIFICATION -->
+document.querySelectorAll(".container, .dashboard").forEach(el => {
+    el.classList.add("hidden");
+    el.style.display = "none";
+});    
 <div class="container hidden" id="publicVerification"
 style="max-width:650px;text-align:left">
 
@@ -335,15 +339,18 @@ async function showPublicMemberFromQr() {
     const params = new URLSearchParams(window.location.search);
     const memberId = params.get("memberId");
 
-    if (!memberId) return;
+    
+if (!memberId) return;
 
-    hideAllPanels();
+hideAllPanels();
 
-    const panel = document.getElementById("publicVerification");
-    const result = document.getElementById("verificationResult");
+const panel = document.getElementById("publicVerification");
+const result = document.getElementById("verificationResult");
 
-    panel.classList.remove("hidden");
-    result.textContent = "सदस्याची माहिती तपासत आहे...";
+panel.classList.remove("hidden");
+panel.style.display = "block";
+
+result.textContent = "सदस्याची माहिती तपासत आहे...";
 
     try {
         const doc = await db.collection("PublicMembers")
