@@ -1520,12 +1520,13 @@ async function logout() {
 
 /* START PUBLIC QR VERIFICATION */
 
-const qrParams = new URLSearchParams(window.location.search);
-const qrMemberId = qrParams.get("memberId");
+const testParams = new URLSearchParams(window.location.search);
+const testId = testParams.get("memberId");
 
-if (qrMemberId) {
+if (testId) {
+    alert("Member ID Found: " + testId);
     showPublicMemberFromQr();
-}  
+}
     
 </script>
 
