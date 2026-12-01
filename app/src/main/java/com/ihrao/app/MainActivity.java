@@ -909,8 +909,25 @@ String idValidUpto = idDateFormat.format(idCalendar.getTime());
             updates.put("designation", designation);
             updates.put("district", district);
             transaction.update(member, updates);
+
+            // QR verification record: PublicMembers document ID is the generated Member ID.
+            com.google.firebase.firestore.DocumentReference publicMember =
+                    db.collection("PublicMembers").document(memberId);
+            Map<String, Object> publicData = new HashMap<>();
+            publicData.put("uid", uid);
+            publicData.put("memberUid", uid);
+            publicData.put("memberId", memberId);
+            publicData.put("name", memberDoc.getString("name") == null ? "" : memberDoc.getString("name"));
+            publicData.put("phone", memberDoc.getString("phone") == null ? "" : memberDoc.getString("phone"));
+            publicData.put("email", memberDoc.getString("email") == null ? "" : memberDoc.getString("email"));
+            publicData.put("photoUrl", memberDoc.getString("photoUrl") == null ? "" : memberDoc.getString("photoUrl"));
+            publicData.put("designation", designation);
+            publicData.put("district", district);
+            publicData.put("status", "approved");
+            publicData.put("approvedAt", FieldValue.serverTimestamp());
+            transaction.set(publicMember, publicData);
             return memberId;
-        }).addOnSuccessListener(id -> { toast("Approved! Member ID: " + id); showMembers(); })
+        }).addOnSuccessListener(id -> { toast("Approved! Member ID: " + id + " | Public QR record तयार झाले."); showMembers(); })
           .addOnFailureListener(e -> toast("Approval Failed: " + e.getMessage()));
     }
 
