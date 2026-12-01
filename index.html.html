@@ -1510,21 +1510,16 @@ async function logout() {
     }
 }
 
+
 /* START PUBLIC QR VERIFICATION */
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded",showPublicMemberFromQr);
-} else {
-     window.addEventListener("DOMContentLoaded", async function () {
-    const params = new URLSearchParams(window.location.search);
-    const memberId = params.get("memberId");
+const qrParams = new URLSearchParams(window.location.search);
+const qrMemberId = qrParams.get("memberId");
 
-    if (memberId) {
-        await showPublicMemberFromQr();
-    }
-});
+if (qrMemberId) {
+    showPublicMemberFromQr();
+}  
     
-}
 </script>
 
 <div class="footer">
