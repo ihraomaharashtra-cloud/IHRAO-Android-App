@@ -1515,7 +1515,9 @@ async function logout() {
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded",showPublicMemberFromQr);
 } else {
+    window.addEventListener("load", function () {
     showPublicMemberFromQr();
+});
 }
 </script>
 
