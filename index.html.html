@@ -1675,15 +1675,36 @@ async function logout() {
 }
 
 
+
 /* START PUBLIC QR VERIFICATION */
 
-// QR मधून आलेला Member ID आपोआप तपासा. Debug alert दाखवू नका.
-const qrParams = new URLSearchParams(window.location.search);
-const qrMemberId = qrParams.get("memberId");
+window.addEventListener("DOMContentLoaded", function () {
+    const params = new URLSearchParams(window.location.search);
+    const memberId = params.get("memberId");
 
-if (qrMemberId && qrMemberId.trim()) {
+    if (!memberId || !memberId.trim()) return;
+
+    const panel = document.getElementById("publicVerification");
+    const result = document.getElementById("verificationResult");
+
+    hideAllPanels();
+
+    panel.classList.remove("hidden");
+    panel.style.display = "block";
+
+    result.textContent = "सदस्याची माहिती तपासत आहे...";
+
     showPublicMemberFromQr();
-}
+});
+
+
+
+
+
+
+
+    
+
     
 </script>
 
