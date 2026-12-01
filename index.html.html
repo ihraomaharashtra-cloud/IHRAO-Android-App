@@ -273,10 +273,6 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 <body>
 
 <!-- PUBLIC QR VERIFICATION -->
-document.querySelectorAll(".container, .dashboard").forEach(el => {
-    el.classList.add("hidden");
-    el.style.display = "none";
-});    
 <div class="container hidden" id="publicVerification"
 style="max-width:650px;text-align:left">
 
@@ -1291,8 +1287,9 @@ async function showMyDigitalID() {
         const qrLib = await ensureQRCodeLibrary();
 
         // QR मध्ये थेट Member Verification URL
-        const verifyUrl = new URL(window.location.origin + window.location.pathname);
-        verifyUrl.searchParams.set("memberId",String(m.memberId).trim());
+        // सर्व Digital ID QR साठी अधिकृत वेबसाइटचा स्थिर URL वापरा.
+        const verifyUrl = new URL("https://www.ihrao.uk/");
+        verifyUrl.searchParams.set("memberId", String(m.memberId).trim());
 
         currentIdQr = await qrLib.toDataURL(verifyUrl.toString(),{
             width:400,
@@ -1680,11 +1677,11 @@ async function logout() {
 
 /* START PUBLIC QR VERIFICATION */
 
-const testParams = new URLSearchParams(window.location.search);
-const testId = testParams.get("memberId");
+// QR मधून आलेला Member ID आपोआप तपासा. Debug alert दाखवू नका.
+const qrParams = new URLSearchParams(window.location.search);
+const qrMemberId = qrParams.get("memberId");
 
-if (testId) {
-    alert("Member ID Found: " + testId);
+if (qrMemberId && qrMemberId.trim()) {
     showPublicMemberFromQr();
 }
     
