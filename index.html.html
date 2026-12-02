@@ -149,39 +149,68 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 }
 
 .idcard-sign {
-    font-size: 12px;
+    font-size: 15px;
     font-weight: bold;
     margin-top: 10px;
     color: #123d70;
 }
 
 @media (max-width: 600px) {
+
     .idcard {
-        padding: 10px;
+        padding: 14px;
+        overflow: hidden;
     }
 
     .idcard-main {
-        grid-template-columns: 100px 1fr 110px;
-        gap: 6px;
-        padding-top: 8px;
+        display: grid;
+        grid-template-columns: 105px minmax(0, 1fr) 105px;
+        gap: 5px;
+        padding: 8px 5px 12px;
+        align-items: start;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .idcard-photo {
-        width: 95px;
-        height: 125px;
+        width: 100px;
+        height: 135px;
+        max-width: 100%;
+        margin: 0;
+        box-sizing: border-box;
     }
 
-    .idcard-qr img {
-        width: 108px;
-        height: 108px;
+    .idcard-data {
+        min-width: 0;
     }
 
     .idcard-data p {
-        font-size: 11px;
-        margin: 6px 0;
+        font-size: 9px;
+        margin: 5px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .idcard-qr {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        justify-self: center;
+        text-align: center;
+    }
+
+    .idcard-qr img {
+        display: block;
+        width: 100px;
+        height: 100px;
+        max-width: 100%;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    .idcard-qr p {
+        font-size: 8px;
     }
 }
-
 /* BACK SIDE */
 
 .backcard {
