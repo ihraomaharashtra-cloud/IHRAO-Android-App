@@ -31,6 +31,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 .letter-card{border:1px solid #ddd;padding:12px;border-radius:8px;margin:10px 0}
 
 
+
 /* IHRAO PROFESSIONAL DIGITAL ID CARD */
 
 .idcard {
@@ -38,7 +39,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     max-width: 720px;
     min-height: 390px;
     margin: 22px auto;
-    padding: 20px;
+    padding: 18px;
     border: 3px solid #123d70;
     border-radius: 15px;
     background: linear-gradient(135deg, #ffffff, #eaf3ff);
@@ -55,7 +56,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     align-items: center;
     gap: 10px;
     border-bottom: 3px solid #c49a32;
-    padding-bottom: 12px;
+    padding-bottom: 10px;
 }
 
 .idcard-header img {
@@ -85,25 +86,30 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 
 .idcard-main {
     display: grid;
-    grid-template-columns: 125px 1fr 145px;
-    gap: 15px;
-    align-items: center;
+    grid-template-columns: 145px 1fr 165px;
+    gap: 10px;
+    align-items: start;
     text-align: left;
-    padding: 20px 5px;
+    padding: 8px 2px 12px;
 }
 
 .idcard-photo {
-    width: 120px;
-    height: 145px;
+    width: 140px;
+    height: 165px;
     object-fit: cover;
     border: 3px solid #c49a32;
     border-radius: 9px;
     background: white;
+    margin-top: 0;
+}
+
+.idcard-data {
+    padding-top: 0;
 }
 
 .idcard-data p {
     font-size: 13px;
-    margin: 11px 0;
+    margin: 7px 0;
     padding-bottom: 5px;
     border-bottom: 1px solid #d5dfeb;
     overflow-wrap: anywhere;
@@ -113,11 +119,12 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 .idcard-qr {
     text-align: center;
     justify-self: end;
+    margin-top: 0;
 }
 
 .idcard-qr img {
-    width: 155px;
-    height: 155px;
+    width: 165px;
+    height: 165px;
     object-fit: contain;
     background: white;
     padding: 5px;
@@ -130,6 +137,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     text-align: center;
     font-weight: bold;
     color: #123d70;
+    margin-top: 4px;
 }
 
 .idcard-footer {
@@ -145,6 +153,33 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     font-weight: bold;
     margin-top: 10px;
     color: #123d70;
+}
+
+@media (max-width: 600px) {
+    .idcard {
+        padding: 10px;
+    }
+
+    .idcard-main {
+        grid-template-columns: 100px 1fr 110px;
+        gap: 6px;
+        padding-top: 8px;
+    }
+
+    .idcard-photo {
+        width: 95px;
+        height: 125px;
+    }
+
+    .idcard-qr img {
+        width: 108px;
+        height: 108px;
+    }
+
+    .idcard-data p {
+        font-size: 11px;
+        margin: 6px 0;
+    }
 }
 
 /* BACK SIDE */
