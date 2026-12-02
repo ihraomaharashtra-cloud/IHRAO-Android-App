@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHRAO Web Login</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eef3fa;margin:0;padding:20px;color:#222}
+.container{max-width:480px;margin:25px auto;background:white;padding:24px;border-radius:12px;box-shadow:0 3px 15px #0002}
+h2{text-align:center;color:#123d70}
+input,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;font-size:16px}
+input{border:1px solid #bbb}
+button{border:0;background:#164b83;color:white;cursor:pointer}
+button.secondary{background:#687789}
+.hidden{display:none}
+.msg{padding:10px;margin-top:10px;border-radius:6px;background:#eef3fa;white-space:pre-wrap}
+a{color:#164b83;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>IHRAO Member Portal</h2>
+<p style="text-align:center">International Human Rights Ambassadors Organisation</p>
+
+<div id="loginBox">
+<h3>Member / Admin Login</h3>
+<input id="email" type="email" placeholder="Registered Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="forgotPassword()">Forgot Password</button>
+<hr>
+<button class="secondary" onclick="showRegister()">New Member Registration</button>
+<button class="secondary" onclick="showChange()">Change Password</button>
+</div>
+
+<div id="registerBox" class="hidden">
+<h3>New Member Registration</h3>
+<input id="regName" placeholder="Full Name">
+<input id="regPhone" placeholder="Mobile Number">
+<input id="regAddress" placeholder="Address">
+<input id="regEmail" type="email" placeholder="Email">
+<input id="regPassword" type="password" placeholder="Create Password">
+<button onclick="register()">Register</button>
+<button class="secondary" onclick="showLogin()">Back to Login</button>
+</div>
+
+<div id="changeBox" class="hidden">
+<h3>Change Password</h3>
+<input id="newPassword" type="password" placeholder="New Password (minimum 6 characters)">
+<button onclick="changePassword()">Update Password</button>
+<button class="secondary" onclick="showLogin()">Back</button>
+</div>
+
+<div id="dashboard" class="hidden">
+<h3 id="welcome"></h3>
+<p id="memberInfo"></p>
+<button onclick="goWebsite()">Open IHRAO Website</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div id="message" class="msg">कृपया Login करा.</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// तुमच्या index.html मधील Firebase config येथे तसाच वापरा.
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_EXISTING_API_KEY",
+  authDomain: "ihrao-7e029.firebaseapp.com",
+  projectId: "ihrao-7e029",
+  storageBucket: "ihrao-7e029.firebasestorage.app",
+  messagingSenderId: "611623504084",
+  appId: "1:611623504084:web:3a4d355c05719d17549341"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function msg(t){document.getElementById("message").textContent=t;}
+function hideAll(){
+ ["loginBox","registerBox","changeBox","dashboard"].forEach(id=>
+ document.getElementById(id).classList.add("hidden"));
+}
+function showLogin(){hideAll();document.getElementById("loginBox").classList.remove("hidden");}
+function showRegister(){hideAll();document.getElementById("registerBox").classList.remove("hidden");}
+function showChange(){
+ if(!auth.currentUser){msg("आधी Login करा.");return;}
+ hideAll();document.getElementById("changeBox").classList.remove("hidden");
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password);
+  const uid=result.user.uid;
+  const admin=await db.collection("Admins").doc(uid).get();
+
+  if(admin.exists){
+   const role=admin.data().role;
+   if(role==="admin" || role==="super_admin"){
+    msg("Admin Login यशस्वी.");
+    window.location.href="index.html";
+    return;
+   }
+  }
+
+  const member=await db.collection("Members").doc(uid).get();
+  if(!member.exists){await auth.signOut();throw new Error("सदस्य माहिती सापडली नाही.");}
+  if(member.data().status!=="approved"){
+   await auth.signOut();
+   throw new Error("तुमचे सदस्यत्व अद्याप मंजूर झालेले नाही.");
+  }
+
+  hideAll();
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("welcome").textContent="नमस्कार, "+(member.data().name||"Member");
+  document.getElementById("memberInfo").textContent=
+   "Member ID: "+(member.data().memberId||"अद्याप उपलब्ध नाही");
+  msg("Member Login यशस्वी.");
+ }catch(e){msg("Login त्रुटी: "+e.message);}
+}
+
+async function register(){
+ const name=document.getElementById("regName").value.trim();
+ const phone=document.getElementById("regPhone").value.trim();
+ const address=document.getElementById("regAddress").value.trim();
+ const email=document.getElementById("regEmail").value.trim();
+ const password=document.getElementById("regPassword").value;
+ if(!name||!phone||!address||!email||password.length<6){
+  msg("सर्व माहिती भरा. Password किमान 6 अक्षरांचा असावा.");return;
+ }
+ try{
+  const result=await auth.createUserWithEmailAndPassword(email,password);
+  await db.collection("Members").doc(result.user.uid).set({
+   name,phone,address,email,status:"pending",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await auth.signOut();
+  showLogin();
+  msg("Registration यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
+ }catch(e){msg("Registration त्रुटी: "+e.message);}
+}
+
+async function forgotPassword(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){msg("आधी Email भरा.");return;}
+ try{
+  await auth.sendPasswordResetEmail(email);
+  msg("Password Reset Email पाठवला आहे.");
+ }catch(e){msg("त्रुटी: "+e.message);}
+}
+
+async function changePassword(){
+ const password=document.getElementById("newPassword").value;
+ if(password.length<6){msg("Password किमान 6 अक्षरांचा असावा.");return;}
+ try{
+  await auth.currentUser.updatePassword(password);
+  msg("Password यशस्वीरीत्या बदलला.");
+  showLogin();
+ }catch(e){msg("त्रुटी: "+e.message+" पुन्हा Login करून प्रयत्न करा.");}
+}
+
+function goWebsite(){window.location.href="index.html";}
+async function logout(){
+ await auth.signOut();
+ showLogin();
+ msg("Logout यशस्वी.");
+}
+</script>
+</body>
+</html>
