@@ -268,27 +268,36 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     }
 
     .idcard-main {
-    grid-template-columns: 100px 1fr 105px;
-    gap: 8px;
-    padding: 8px 12px;
-    align-items: start;
+    display: grid !important;
+    grid-template-columns: 125px minmax(0, 1fr) 125px !important;
+    gap: 8px !important;
+    padding: 5px 12px 12px !important;
+    align-items: start !important;
+    box-sizing: border-box;
 }
 
 .idcard-photo {
-    width: 96px;
-    height: 125px;
-    margin-left: 3px;
+    width: 120px !important;
+    height: 155px !important;
+    margin: 0 !important;
+    object-fit: cover;
+    box-sizing: border-box;
 }
 
 .idcard-qr {
-    margin-right: 3px;
+    width: 125px;
+    margin: 0 !important;
+    justify-self: center;
+    text-align: center;
 }
 
 .idcard-qr img {
-    width: 100px;
-    height: 100px;
+    width: 120px !important;
+    height: 120px !important;
+    margin: 0 auto;
+    display: block;
+    box-sizing: border-box;
 }
-
 .idcard-header img {
     width: 42px;
     height: 42px;
