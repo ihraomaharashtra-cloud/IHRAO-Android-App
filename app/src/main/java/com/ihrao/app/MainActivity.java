@@ -124,7 +124,7 @@ private void addButton(String title, Runnable action) {
         return e.getText().toString().trim();
     }
 
-    private void showHomeScreen() {
+ private void showHomeScreen() {
         setupLayout();
         addText("IHRAO - महाराष्ट्र", 28, Color.BLUE);
         LinearLayout logoRow = new LinearLayout(this);
@@ -271,7 +271,7 @@ private void showMemberLogin() {
     addButton("Continue", () -> {
         String em = text(email);
 
-        if (em.isEmpty()) {
+     if (em.isEmpty()) {
             toast("Registered Email टाका.");
             return;
         }
@@ -331,7 +331,7 @@ private void showMemberProfile(DocumentSnapshot doc) {
             pick.setType("image/*");
             startActivityForResult(Intent.createChooser(pick, "Select Photo"), PICK_IMAGE);
         });
-        addButton("Digital ID Card + QR", () -> showDigitalId(doc));
+    addButton("Digital ID Card + QR", () -> showDigitalId(doc));
         addButton("Submit Complaint", this::showComplaintForm);
         addButton("My Appointment Letters", () -> showMyLetters(doc.getId()));
         addButton("Logout", () -> { auth.signOut(); showHomeScreen(); });
@@ -354,13 +354,8 @@ private void showDigitalId(DocumentSnapshot doc) {
     front.setOrientation(LinearLayout.VERTICAL);
     front.setPadding(16, 16, 16, 16);
 
-    android.graphics.drawable.GradientDrawable frontBorder =
-            new android.graphics.drawable.GradientDrawable();
-    frontBorder.setColor(Color.WHITE);
-    frontBorder.setCornerRadius(18);
-    frontBorder.setStroke(4, lightBlue);
-    front.setBackground(frontBorder);
-    front.setBackground(createIdWatermarkBackground());
+    // Double border: gold outer + navy inner. Watermark remains underneath.
+    front.setBackground(createIdCardBorderBackground());
     
     addIdCardText(front, "INTERNATIONAL HUMAN RIGHTS",
             16, blue, true);
@@ -479,7 +474,7 @@ private void showDigitalId(DocumentSnapshot doc) {
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(10000);
 
-                Bitmap memberPhoto;
+             Bitmap memberPhoto;
                 try (InputStream input = connection.getInputStream()) {
                     memberPhoto = BitmapFactory.decodeStream(input);
                 }
@@ -496,7 +491,7 @@ private void showDigitalId(DocumentSnapshot doc) {
                     if (!isFinishing() && !isDestroyed()) {
                         toast("Member photo load झाले नाही.");
                     }
-                });
+                    });
             } finally {
                 if (connection != null) {
                     connection.disconnect();
@@ -555,15 +550,8 @@ private void showDigitalId(DocumentSnapshot doc) {
     LinearLayout back = new LinearLayout(this);
     back.setOrientation(LinearLayout.VERTICAL);
     back.setPadding(22, 25, 22, 25);
-    back.setBackground(createIdWatermarkBackground());
-
-    android.graphics.drawable.GradientDrawable backBorder =
-            new android.graphics.drawable.GradientDrawable();
-    backBorder.setColor(Color.WHITE);
-    backBorder.setCornerRadius(18);
-    backBorder.setStroke(4, lightBlue);
-    back.setBackground(backBorder);
-    back.setBackground(createIdWatermarkBackground());
+    // Same double border on the reverse side; retained in PDF rendering.
+    back.setBackground(createIdCardBorderBackground());
     
     addIdCardText(back, "INTERNATIONAL HUMAN RIGHTS",
             16, blue, true);
@@ -627,7 +615,39 @@ private void showDigitalId(DocumentSnapshot doc) {
 
     addButton("Back to Profile", this::reloadMemberProfile);
 }
-    // ================= WATERMARK BACKGROUND =================
+// ================= WATERMARK BACKGROUND =================
+
+private android.graphics.drawable.Drawable createIdCardBorderBackground() {
+    final int gold = Color.rgb(212, 175, 55);
+    final int navy = Color.rgb(0, 35, 90);
+    final float density = getResources().getDisplayMetrics().density;
+    final int outerWidth = Math.round(5 * density);
+    final int innerWidth = Math.round(2 * density);
+    final int innerInset = Math.round(8 * density);
+    final float radius = 18 * density;
+
+    android.graphics.drawable.GradientDrawable outer =
+            new android.graphics.drawable.GradientDrawable();
+    outer.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+    outer.setColor(Color.TRANSPARENT);
+    outer.setCornerRadius(radius);
+    outer.setStroke(outerWidth, gold);
+
+    android.graphics.drawable.GradientDrawable inner =
+            new android.graphics.drawable.GradientDrawable();
+    inner.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+    inner.setColor(Color.TRANSPARENT);
+    inner.setCornerRadius(Math.max(0, radius - innerInset));
+    inner.setStroke(innerWidth, navy);
+
+    android.graphics.drawable.LayerDrawable layers =
+            new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{
+                            createIdWatermarkBackground(), outer, inner
+                    });
+    layers.setLayerInset(2, innerInset, innerInset, innerInset, innerInset);
+    return layers;
+}
 
 private android.graphics.drawable.Drawable createIdWatermarkBackground() {
 
@@ -693,7 +713,7 @@ private void downloadIdCardPdf(LinearLayout front, LinearLayout back) {
                     View.MeasureSpec.makeMeasureSpec(
                             0, View.MeasureSpec.UNSPECIFIED));
 
-            card.layout(0, 0,
+        card.layout(0, 0,
                     card.getMeasuredWidth(),
                     card.getMeasuredHeight());
 
@@ -744,7 +764,7 @@ private void downloadIdCardPdf(LinearLayout front, LinearLayout back) {
             bitmap.recycle();
         }
 
-        ContentValues values = new ContentValues();
+    ContentValues values = new ContentValues();
 
         values.put(MediaStore.Downloads.DISPLAY_NAME,
                 "IHRAO_ID_Card_" +
@@ -850,7 +870,7 @@ private void showAdminDashboard() {
                     addButton("Reject: " + safe(d, "name"), () -> rejectMember(d.getId()));
                 }
             }
-        }).addOnFailureListener(e -> toast("Members Error: " + e.getMessage()));
+            }).addOnFailureListener(e -> toast("Members Error: " + e.getMessage()));
         addButton("Back", this::showAdminDashboard);
     }
 
@@ -909,25 +929,8 @@ String idValidUpto = idDateFormat.format(idCalendar.getTime());
             updates.put("designation", designation);
             updates.put("district", district);
             transaction.update(member, updates);
-
-            // QR verification record: PublicMembers document ID is the generated Member ID.
-            com.google.firebase.firestore.DocumentReference publicMember =
-                    db.collection("PublicMembers").document(memberId);
-            Map<String, Object> publicData = new HashMap<>();
-            publicData.put("uid", uid);
-            publicData.put("memberUid", uid);
-            publicData.put("memberId", memberId);
-            publicData.put("name", memberDoc.getString("name") == null ? "" : memberDoc.getString("name"));
-            publicData.put("phone", memberDoc.getString("phone") == null ? "" : memberDoc.getString("phone"));
-            publicData.put("email", memberDoc.getString("email") == null ? "" : memberDoc.getString("email"));
-            publicData.put("photoUrl", memberDoc.getString("photoUrl") == null ? "" : memberDoc.getString("photoUrl"));
-            publicData.put("designation", designation);
-            publicData.put("district", district);
-            publicData.put("status", "approved");
-            publicData.put("approvedAt", FieldValue.serverTimestamp());
-            transaction.set(publicMember, publicData);
             return memberId;
-        }).addOnSuccessListener(id -> { toast("Approved! Member ID: " + id + " | Public QR record तयार झाले."); showMembers(); })
+        }).addOnSuccessListener(id -> { toast("Approved! Member ID: " + id); showMembers(); })
           .addOnFailureListener(e -> toast("Approval Failed: " + e.getMessage()));
     }
 
@@ -1013,7 +1016,7 @@ private void showAllComplaints() {
         addButton("Back", this::showAdminDashboard);
     }
 
- private void showIssueLetter() {
+private void showIssueLetter() {
         setupLayout();
         addText("ISSUE APPOINTMENT LETTER", 22, Color.BLUE);
         addText("नियुक्ती पत्रासाठी Approved Member निवडा", 16, Color.DKGRAY);
@@ -1059,7 +1062,7 @@ LinearLayout.LayoutParams bodyParams =
                 250
         );
 
-layout.addView(body, bodyParams);
+    layout.addView(body, bodyParams);
 
 addButton("Issue Letter", () -> {
             String letterTitle = text(title);
@@ -1075,7 +1078,7 @@ addButton("Issue Letter", () -> {
                 return;
             }
 
-            DocumentSnapshot member = approvedMembers.get(selected);
+           DocumentSnapshot member = approvedMembers.get(selected);
             String memberUid = member.getId();
             if (!"approved".equals(member.getString("status"))) {
                 toast("फक्त Approved Member साठी पत्र देता येईल.");
@@ -1105,7 +1108,7 @@ addButton("Issue Letter", () -> {
         addButton("Back", this::showAdminDashboard);
     }
 
-    
+
 private void createAndSaveLetterPdf(DocumentSnapshot letter) {
     toast("Appointment Letter PDF तयार होत आहे...");
 
@@ -1137,7 +1140,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
                 new Thread(() -> {
                     Bitmap memberPhoto = null;
 
-                    try {
+                           try {
                         java.net.URL url = new java.net.URL(photoUrl);
                         java.net.HttpURLConnection connection =
                                 (java.net.HttpURLConnection) url.openConnection();
@@ -1171,7 +1174,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
             });
 }
 
- private void showMyLetters(String uid) {
+private void showMyLetters(String uid) {
         setupLayout();
         addText("MY APPOINTMENT LETTERS", 22, Color.BLUE);
         TextView loading = new TextView(this);
@@ -1219,7 +1222,7 @@ private void createAndSaveLetterPdf(DocumentSnapshot letter) {
     }
 private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) throws Exception {
 
-    PdfDocument pdf = new PdfDocument();
+     PdfDocument pdf = new PdfDocument();
 
     final int pageWidth = 595;
     final int pageHeight = 842;
@@ -1297,7 +1300,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
         android.graphics.Rect photoRect =
                 new android.graphics.Rect(75, 225, 165, 340);
 
-        canvas.drawRect(photoRect, linePaint);
+    canvas.drawRect(photoRect, linePaint);
         canvas.drawBitmap(memberPhoto, null, photoRect, photoPaint);
     }
 
@@ -1369,7 +1372,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
             "International President"
     };
 
-    for (int i = 0; i < 3; i++) {
+for (int i = 0; i < 3; i++) {
 
         int centerX = 125 + (i * 172);
 
@@ -1384,9 +1387,9 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
 
             canvas.drawBitmap(signature, null, signatureRect, paint);
             signature.recycle();
-        }
+        } 
 
-        paint.setTextAlign(Paint.Align.CENTER);
+    paint.setTextAlign(Paint.Align.CENTER);
         paint.setColor(Color.BLACK);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         paint.setTextSize(8);
@@ -1454,7 +1457,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
 
     page2Y += 12;
 
-    // TERMS AND CONDITIONS
+     // TERMS AND CONDITIONS
     page2Y = drawAppointmentSection(
             canvas2, paint, "TERMS & CONDITIONS",
             "1. This appointment is subject to the rules, policies and decisions of the organization.\n" +
@@ -1496,7 +1499,7 @@ private byte[] buildAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) 
     return output.toByteArray();
 }
 
-    
+
 // ================= PAGE BORDER AND WATERMARK =================
 
 private void drawAppointmentPageFrame(Canvas canvas) {
@@ -1616,7 +1619,7 @@ private int drawAppointmentSection(
             int count = paint.breakText(
                     remaining, true, 485, null);
 
-            if (count <= 0) break;
+         if (count <= 0) break;
 
             String line = remaining.substring(0, count).trim();
 
@@ -1670,7 +1673,7 @@ private java.util.ArrayList<String> appointmentWrapLines(
                 }
             }
 
-            lines.add(remaining.substring(0, count).trim());
+        lines.add(remaining.substring(0, count).trim());
 
             remaining = remaining.substring(count).trim();
         }
@@ -1871,7 +1874,7 @@ private void saveAppointmentPdf(DocumentSnapshot letter, Bitmap memberPhoto) {
         message.setGravity(Gravity.TOP);
         layout.addView(message);
 
-        addButton("Send to All Members", () -> {
+    addButton("Send to All Members", () -> {
             String t = text(title);
             String m = message.getText().toString().trim();
             if (t.isEmpty() || m.isEmpty()) {
@@ -1924,7 +1927,7 @@ private void sendNotificationBatches(java.util.List<DocumentSnapshot> members,
             batch.set(db.collection("Members").document(member.getId())
                     .collection("Notifications").document(), notification);
         }
-        batch.commit()
+    batch.commit()
                 .addOnSuccessListener(v -> sendNotificationBatches(members, title, message, date, endIndex))
                 .addOnFailureListener(e -> toast("Notification send failed: " + e.getMessage()));
     }
