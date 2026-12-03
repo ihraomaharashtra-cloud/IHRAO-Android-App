@@ -201,6 +201,13 @@ const firebaseConfig = {
     measurementId: "G-9ZSYSVKBHV"
 };
 
+const IHRAO_ASSETS = {
+    iso: "web/iso_logo.png",
+    logo: "web/ihrao_logo.png",
+    aiaf: "web/aiaf_logo.png",
+    afsarSign: "web/signature_2_with_name.png",
+    avinashSign: "web/signature_3_with_name.png"
+};    
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
@@ -920,9 +927,9 @@ async function downloadLetterPdf(letter) {
     const pdf = new jsPDF("p", "mm", "a4");
     const blue = [0, 64, 125];
     const gold = [190, 145, 45];
-    const logo = await imageToDataUrl("ihrao_logo.png");
-    const iso = await imageToDataUrl("iso_logo.png");
-    const aiaf = await imageToDataUrl("aiaf_logo.png");
+    const logo = await imageToDataUrl(IHRAO_ASSETS.logo);
+    const iso = await imageToDataUrl(IHRAO_ASSETS.iso);
+    const aiaf = await imageToDataUrl(IHRAO_ASSETS.aiaf);
     const photo = await imageToDataUrl(letter.memberPhotoUrl || letter.photoUrl || "");
 
     function zigzagBorder() {
@@ -940,12 +947,19 @@ async function downloadLetterPdf(letter) {
         pdf.setDrawColor(...gold); pdf.setLineWidth(0.25); pdf.rect(14,14,182,269);
     }
     function watermark() {
-        pdf.saveGraphicsState();
-        try { pdf.setGState(new pdf.GState({opacity:0.07})); } catch(e) {}
-        pdf.setTextColor(blue[0],blue[1],blue[2]); pdf.setFont("helvetica","bold"); pdf.setFontSize(54);
-        pdf.text("IHRAO",105,155,{align:"center",angle:35});
-        pdf.restoreGraphicsState();
-    }
+    if (!logo) return;
+
+    pdf.saveGraphicsState();
+
+    try {
+        pdf.setGState(new pdf.GState({ opacity: 0.09 }));
+    } catch(e) {}
+
+    pdf.addImage(logo, "PNG", 55, 115, 100, 70);
+
+    pdf.restoreGraphicsState();
+}
+    
     function header() {
         if(iso) pdf.addImage(iso,"PNG",19,17,27,23);
         if(logo) pdf.addImage(logo,"PNG",83,15,44,27);
@@ -986,11 +1000,29 @@ async function downloadLetterPdf(letter) {
         y+=3;
     }
     if(y>245){pdf.addPage();pageFrame();y=225;}
-    y=Math.max(y+12,245);
-    pdf.setFont("helvetica","bold");pdf.setFontSize(9);
-    pdf.text("Authorised Signatories",105,y,{align:"center"});
-    pdf.setFont("helvetica","normal");pdf.setFontSize(8);
-    pdf.text("Dr. Satish Kelshikar  |  Dr. Afsar Chand Qureshi  |  Dr. Avinash D. Sakunde",105,y+7,{align:"center"});
+y=Math.max(y+12,245);
+
+const afsarSignature = await imageToDataUrl(IHRAO_ASSETS.afsarSign);
+const avinashSignature = await imageToDataUrl(IHRAO_ASSETS.avinashSign);
+
+pdf.setFont("helvetica","bold");
+pdf.setFontSize(9);
+pdf.text("AUTHORISED SIGNATORIES",105,y,{align:"center"});
+
+if(afsarSignature){
+    pdf.addImage(afsarSignature,"PNG",38,y+2,42,11);
+}
+if(avinashSignature){
+    pdf.addImage(avinashSignature,"PNG",120,y+2,42,11);
+}
+
+pdf.setFont("helvetica","bold");
+pdf.setFontSize(7);
+pdf.text("Dr. Afsar Chand Qureshi",59,y+17,{align:"center"});
+pdf.text("National President",59,y+22,{align:"center"});
+
+    pdf.text("Dr. Avinash D. Sakunde",141,y+17,{align:"center"});
+    pdf.text("Authorised Signatory",141,y+22,{align:"center"});
     pdf.setFontSize(7);
     pdf.text("International Office: 110 - Roehampton, Vale London, United Kingdom.",105,274,{align:"center"});
     pdf.text("Head Office: A-5B /154 Shanti Kunj Paschim Vihar West New Delhi - 63.",105,278,{align:"center"});
@@ -1097,7 +1129,7 @@ async function showMyDigitalID() {
         header.className = "idcard-header";
 
         const iso = document.createElement("img");
-        iso.src = "iso_logo.png";
+        iso.src = IHRAO_ASSETS.iso;
         iso.alt = "ISO Logo";
 
         const headerText = document.createElement("div");
@@ -1115,7 +1147,7 @@ async function showMyDigitalID() {
         headerText.append(h1,h2,subtitle);
 
         const orgLogo = document.createElement("img");
-        orgLogo.src = "ihrao_logo.png";
+        orgLogo.src = IHRAO_ASSETS.logo;
         orgLogo.alt = "IHRAO Logo";
 
         header.append(iso,headerText,orgLogo);
@@ -1126,7 +1158,7 @@ async function showMyDigitalID() {
         const photo = document.createElement("img");
         photo.className = "idcard-photo";
         photo.alt = "Member Photo";
-        photo.src = m.photoUrl || "ihrao_logo.png";
+        photo.src = m.photoUrl || IHRAO_ASSETS.logo;
 
         const data = document.createElement("div");
         data.className = "idcard-data";
@@ -1153,9 +1185,14 @@ async function showMyDigitalID() {
         footer.className = "idcard-footer";
         footer.textContent = "Official Email: info@ihrao.uk | Website: www.ihrao.uk";
 
-        const sign = document.createElement("div");
-        sign.className = "idcard-sign";
-        sign.textContent = "AUTHORISED SIGNATORY | Dr. Avinash D. Sakunde";
+       const sign = document.createElement("div");
+       sign.className = "idcard-sign";
+
+      const signImg = document.createElement("img");
+      signImg.src = IHRAO_ASSETS.avinashSign;
+      signImg.alt = "Dr. Avinash D. Sakunde Signature";
+
+      sign.appendChild(signImg);
 
         front.append(header,main,footer,sign);
 
@@ -1255,8 +1292,8 @@ async function downloadMyIdPdf() {
     // FRONT
     cardFrame();
 
-    await addLogo("iso_logo.png",3,3,12,10);
-    await addLogo("ihrao_logo.png",70,3,12,10);
+    await addLogo(IHRAO_ASSETS.iso,3,3,12,10);
+    await addLogo(IHRAO_ASSETS.logo,70,3,12,10);
 
     pdf.setTextColor(...blue);
     pdf.setFont("helvetica","bold");
@@ -1310,7 +1347,13 @@ async function downloadMyIdPdf() {
     pdf.setFontSize(5);
     pdf.text("info@ihrao.uk | www.ihrao.uk",42.8,46,{align:"center"});
     pdf.setFont("helvetica","bold");
-    pdf.text("AUTHORISED SIGNATORY - IHRAO",42.8,50,{align:"center"});
+    const avinashSignature = await imageToDataUrl(IHRAO_ASSETS.avinashSign);
+
+    if (avinashSignature) {
+    pdf.addImage(avinashSignature,"PNG",34,43,17,6);
+}
+pdf.setFontSize(4.5);
+pdf.text("Dr. Avinash D. Sakunde",42.8,50,{align:"center"});
 
     // BACK
     pdf.addPage([85.6,54],"landscape");
