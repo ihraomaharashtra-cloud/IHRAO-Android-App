@@ -1016,17 +1016,26 @@ if(avinashSignature){
     pdf.addImage(avinashSignature,"PNG",120,y+2,42,11);
 }
 
-pdf.setFont("helvetica","bold");
-pdf.setFontSize(7);
-pdf.text("Dr. Afsar Chand Qureshi",59,y+17,{align:"center"});
-pdf.text("National President",59,y+22,{align:"center"});
+// Only signature images - names are shown separately below
+if(afsarSignature) {
+    pdf.addImage(afsarSignature, "PNG", 38, y+2, 42, 11);
+}
 
-    pdf.text("Dr. Avinash D. Sakunde",141,y+17,{align:"center"});
-    pdf.text("Authorised Signatory",141,y+22,{align:"center"});
-    pdf.setFontSize(7);
-    pdf.text("International Office: 110 - Roehampton, Vale London, United Kingdom.",105,274,{align:"center"});
-    pdf.text("Head Office: A-5B /154 Shanti Kunj Paschim Vihar West New Delhi - 63.",105,278,{align:"center"});
-    pdf.text("Pune Office: 20 / 22, Vijaynagar Dighi, Pune - 411015.",105,282,{align:"center"});
+if(avinashSignature) {
+    pdf.addImage(avinashSignature, "PNG", 120, y+2, 42, 11);
+}
+
+// Names and designations below signatures
+pdf.setFontSize(9);
+pdf.text("Dr. Afsar Chand Qureshi", 59, y+17, {align:"center"});
+pdf.text("National President", 59, y+22, {align:"center"});
+
+pdf.text("Dr. Avinash D. Sakunde", 141, y+17, {align:"center"});
+pdf.text("International President", 141, y+22, {align:"center"});
+pdf.setFontSize(7);
+pdf.text("International Office: 110 - Roehampton, Vale London, United Kingdom.",105,274,{align:"center"});
+pdf.text("Head Office: A-5B /154 Shanti Kunj Paschim Vihar West New Delhi - 63.",105,278,{align:"center"});
+pdf.text("Pune Office: 20 / 22, Vijaynagar Dighi, Pune - 411015.",105,282,{align:"center"});
 
     // Page two: appointment responsibilities and official terms.
     pdf.addPage(); pageFrame();
@@ -1108,11 +1117,27 @@ async function showMyDigitalID() {
 
         const qrLib = await ensureQRCodeLibrary();
 
-        // QR मध्ये थेट Member Verification URL
-        // सर्व Digital ID QR साठी अधिकृत वेबसाइटचा स्थिर URL वापरा.
-        const verifyUrl = new URL("https://www.ihrao.uk/");
-        verifyUrl.searchParams.set("memberId", String(m.memberId).trim());
+        // Member Verification QR Code
+const verifyUrl = new URL(window.location.href);
+verifyUrl.search = "";
+verifyUrl.searchParams.set(
+    "memberId",
+    String(m.memberId).trim()
+);
 
+currentIdQr = await qrLib.toDataURL(
+    verifyUrl.toString(),
+    {
+        width: 400,
+        margin: 2,
+        errorCorrectionLevel: "H"
+    }
+);
+    width: 400,
+    margin: 2,
+    errorCorrectionLevel: "H"
+});
+        
         currentIdQr = await qrLib.toDataURL(verifyUrl.toString(),{
             width:400,
             margin:2,
