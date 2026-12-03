@@ -84,26 +84,40 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     font-weight: bold;
 }
 
+
+/* IHRAO ID CARD - FIXED LAYOUT */
+
+.idcard {
+    width: 100%;
+    max-width: 720px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
 .idcard-main {
     display: grid;
-    grid-template-columns: 145px 1fr 165px;
-    gap: 10px;
+    grid-template-columns: 125px minmax(0, 1fr) 125px;
+    gap: 12px;
     align-items: start;
     text-align: left;
-    padding: 8px 2px 12px;
+    padding: 8px 15px 12px;
+    box-sizing: border-box;
+    width: 100%;
 }
 
 .idcard-photo {
-    width: 140px;
-    height: 165px;
+    width: 120px;
+    height: 155px;
     object-fit: cover;
     border: 3px solid #c49a32;
     border-radius: 9px;
     background: white;
-    margin-top: 0;
+    margin: 0;
+    box-sizing: border-box;
 }
 
 .idcard-data {
+    min-width: 0;
     padding-top: 0;
 }
 
@@ -117,19 +131,23 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 }
 
 .idcard-qr {
+    width: 125px;
     text-align: center;
-    justify-self: end;
-    margin-top: 0;
+    justify-self: center;
+    margin: 0;
 }
 
 .idcard-qr img {
-    width: 165px;
-    height: 165px;
+    display: block;
+    width: 120px;
+    height: 120px;
     object-fit: contain;
     background: white;
-    padding: 5px;
+    padding: 4px;
     border: 2px solid #123d70;
     border-radius: 8px;
+    margin: 0 auto;
+    box-sizing: border-box;
 }
 
 .idcard-qr p {
@@ -149,7 +167,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
 }
 
 .idcard-sign {
-    font-size: 12px;
+    font-size: 15px;
     font-weight: bold;
     margin-top: 10px;
     color: #123d70;
@@ -161,27 +179,97 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     }
 
     .idcard-main {
-        grid-template-columns: 100px 1fr 110px;
-        gap: 6px;
-        padding-top: 8px;
+        grid-template-columns: 82px minmax(0, 1fr) 82px;
+        gap: 5px;
+        padding: 5px 3px 10px;
     }
 
     .idcard-photo {
-        width: 95px;
-        height: 125px;
+        width: 80px;
+        height: 115px;
+    }
+
+    .idcard-qr {
+        width: 82px;
     }
 
     .idcard-qr img {
-        width: 108px;
-        height: 108px;
+        width: 80px;
+        height: 80px;
     }
 
     .idcard-data p {
-        font-size: 11px;
-        margin: 6px 0;
+        font-size: 9px;
+        margin: 5px 0;
+    }
+
+    .idcard-qr p {
+        font-size: 8px;
+    }
+
+    .idcard-footer {
+        font-size: 8px;
+    }
+
+    .idcard-sign {
+        font-size: 9px;
     }
 }
 
+    .idcard {
+        padding: 14px;
+        overflow: hidden;
+    }
+
+    .idcard-main {
+        display: grid;
+        grid-template-columns: 105px minmax(0, 1fr) 105px;
+        gap: 5px;
+        padding: 8px 5px 12px;
+        align-items: start;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .idcard-photo {
+        width: 100px;
+        height: 135px;
+        max-width: 100%;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .idcard-data {
+        min-width: 0;
+    }
+
+    .idcard-data p {
+        font-size: 9px;
+        margin: 5px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .idcard-qr {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        justify-self: center;
+        text-align: center;
+    }
+
+    .idcard-qr img {
+        display: block;
+        width: 100px;
+        height: 100px;
+        max-width: 100%;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    .idcard-qr p {
+        font-size: 8px;
+    }
+}
 /* BACK SIDE */
 
 .backcard {
@@ -239,49 +327,68 @@ button.small{width:auto;padding:8px 12px;font-size:13px}
     }
 
     .idcard-main {
-        grid-template-columns: 85px 1fr 90px;
-        gap: 6px;
-        padding: 12px 0;
-    }
+    display: grid !important;
+    grid-template-columns: 125px minmax(0, 1fr) 125px !important;
+    gap: 8px !important;
+    padding: 5px 12px 12px !important;
+    align-items: start !important;
+    box-sizing: border-box;
+}
 
-    .idcard-photo {
-        width: 82px;
-        height: 105px;
-    }
+.idcard-photo {
+    width: 120px !important;
+    height: 155px !important;
+    margin: 0 !important;
+    object-fit: cover;
+    box-sizing: border-box;
+}
 
-    .idcard-qr img {
-        width: 85px;
-        height: 85px;
-    }
+.idcard-qr {
+    width: 125px;
+    margin: 0 !important;
+    justify-self: center;
+    text-align: center;
+}
 
-    .idcard-header img {
-        width: 42px;
-        height: 42px;
-    }
+.idcard-qr img {
+    width: 120px !important;
+    height: 120px !important;
+    margin: 0 auto;
+    display: block;
+    box-sizing: border-box;
+}
+.idcard-header img {
+    width: 42px;
+    height: 42px;
+}
 
-    .idcard-header h3 {
-        font-size: 10px;
-    }
+.idcard-header h3 {
+    font-size: 10px;
+}
 
-    .idcard-header p {
-        font-size: 8px;
-    }
+.idcard-header p {
+    font-size: 8px;
+}
 
-    .idcard-data p {
-        font-size: 9px;
-        margin: 6px 0;
-    }
+.idcard-data p {
+    font-size: 9px;
+    margin: 6px 0;
+}
 
-    .idcard-qr p {
-        font-size: 8px;
-    }
+.idcard-qr p {
+    font-size: 8px;
+}
 
-    .idcard-footer {
-        font-size: 8px;
-    }
+.idcard-footer {
+    font-size: 8px;
+}
+
+.idcard-sign {
+    font-size: 12px;
+}
 
     .idcard-sign {
-        font-size: 9px;
+        font-size: 12px;
     }
 
     .backcard {
@@ -1175,258 +1282,96 @@ async function imageToDataUrl(url) {
 
 /* APPOINTMENT LETTER PDF */
 
-
-/* IHRAO PROFESSIONAL APPOINTMENT LETTER PDF */
-
 async function downloadLetterPdf(letter) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF Library Load झाली नाही. Refresh करा.");
+        alert("PDF Library Load झाली नाही. Page Refresh करा.");
         return;
     }
 
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
 
-    const W = 210;
-    const H = 297;
-
-    const BLUE = [5, 55, 115];
-    const GOLD = [190, 145, 40];
-
-    // BLUE ZIGZAG BORDER
-    function drawZigzag() {
-        pdf.setDrawColor(...BLUE);
-        pdf.setLineWidth(0.65);
-
-        const step = 4;
-        const x1 = 9, x2 = 201;
-        const y1 = 9, y2 = 288;
-
-        for (let x = x1; x < x2; x += step) {
-            pdf.line(x, y1, x + 2, y1 + 2);
-            pdf.line(x + 2, y1 + 2, x + 4, y1);
-            pdf.line(x, y2, x + 2, y2 - 2);
-            pdf.line(x + 2, y2 - 2, x + 4, y2);
-        }
-
-        for (let y = y1; y < y2; y += step) {
-            pdf.line(x1, y, x1 + 2, y + 2);
-            pdf.line(x1 + 2, y + 2, x1, y + 4);
-            pdf.line(x2, y, x2 - 2, y + 2);
-            pdf.line(x2 - 2, y + 2, x2, y + 4);
-        }
+    function frame() {
+        pdf.setDrawColor(0,125,150);
+        pdf.setLineWidth(0.8);
+        pdf.rect(12,12,186,273);
     }
 
-    // LETTERHEAD
-    async function drawLetterhead() {
-        drawZigzag();
+    frame();
 
-        const iso = await imageToDataUrl("iso_logo.png");
-        const logo = await imageToDataUrl("ihrao_logo.png");
-        const aiaf = await imageToDataUrl("aiaf_logo.png");
+    const logo = await imageToDataUrl("ihrao_logo.png");
+    const iso = await imageToDataUrl("iso_logo.png");
+    const aiaf = await imageToDataUrl("aiaf_logo.png");
 
-        if (iso) pdf.addImage(iso, "PNG", 17, 15, 25, 23);
-        if (logo) pdf.addImage(logo, "PNG", 86, 13, 38, 27);
-        if (aiaf) pdf.addImage(aiaf, "PNG", 168, 15, 25, 23);
+    if (logo) pdf.addImage(logo,"PNG",82,16,46,30);
+    if (iso) pdf.addImage(iso,"PNG",18,18,28,25);
+    if (aiaf) pdf.addImage(aiaf,"PNG",164,18,28,25);
 
-        // WATERMARK
-        if (logo) {
-            try {
-                pdf.saveGraphicsState();
-                pdf.setGState(new pdf.GState({ opacity: 0.10 }));
-                pdf.addImage(logo, "PNG", 55, 105, 100, 75);
-                pdf.restoreGraphicsState();
-            } catch (e) {
-                // Watermark is optional if transparency is unsupported.
-            }
-        }
-
-        pdf.setTextColor(...BLUE);
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(13);
-
-        pdf.text("INTERNATIONAL HUMAN RIGHTS", 105, 46, {
-            align: "center"
-        });
-
-        pdf.text("AMBASSADORS ORGANISATION", 105, 53, {
-            align: "center"
-        });
-
-        pdf.setFontSize(8);
-        pdf.setFont("helvetica", "normal");
-
-        pdf.text("OFFICIAL APPOINTMENT LETTER", 105, 60, {
-            align: "center"
-        });
-
-        pdf.setFontSize(7);
-        pdf.text(
-            "MCA Registration No: U85300PN2020NPL196631",
-            105, 65, { align: "center" }
-        );
-
-        pdf.text(
-            "NITI Unique ID: MH/2021/0276204",
-            105, 69, { align: "center" }
-        );
-
-        pdf.setDrawColor(...GOLD);
-        pdf.setLineWidth(1);
-        pdf.line(18, 73, 192, 73);
-    }
-
-    // FIRST PAGE
-    await drawLetterhead();
-
-    pdf.setTextColor(...BLUE);
-    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(0,70,130);
+    pdf.setFont("helvetica","bold");
     pdf.setFontSize(14);
+    pdf.text("INTERNATIONAL HUMAN RIGHTS",105,51,{align:"center"});
+    pdf.text("AMBASSADORS ORGANISATION",105,58,{align:"center"});
 
-    pdf.text(
-        letter.title || "APPOINTMENT LETTER",
-        105, 84, { align: "center" }
-    );
+    pdf.setFont("helvetica","normal");
+    pdf.setFontSize(9);
+    pdf.text("Official Member Appointment Letter",105,64,{align:"center"});
+    pdf.line(18,68,192,68);
 
-    pdf.setTextColor(30, 30, 30);
-    pdf.setFont("helvetica", "normal");
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(14);
+    pdf.text(letter.title || "APPOINTMENT LETTER",105,78,{align:"center"});
+
+    const photo = await imageToDataUrl(letter.memberPhotoUrl || letter.photoUrl || "");
+    if (photo) pdf.addImage(photo,"PNG",158,86,32,38);
+
+    pdf.setFont("helvetica","normal");
+    pdf.setTextColor(35,35,35);
     pdf.setFontSize(10);
-
-    const photo = await imageToDataUrl(
-        letter.memberPhotoUrl || letter.photoUrl || ""
-    );
-
-    if (photo) {
-        pdf.addImage(photo, "PNG", 158, 91, 32, 38);
-    }
-
-    let y = 94;
 
     const details = [
         "Date: " + (letter.letterDate || ""),
-        "Member Name: " + (letter.memberName || ""),
+        "Name: " + (letter.memberName || ""),
         "Member ID: " + (letter.memberId || ""),
         "Designation: " + (letter.designation || ""),
         "District: " + (letter.district || "")
     ];
 
+    let y = 89;
     details.forEach(line => {
-        pdf.text(pdf.splitTextToSize(line, 125), 20, y);
-        y += 7;
+        const wrapped = pdf.splitTextToSize(line, photo ? 125 : 168);
+        pdf.text(wrapped,20,y);
+        y += wrapped.length * 6 + 1;
     });
 
-    y = Math.max(y + 10, photo ? 137 : y + 5);
+    y += 4;
+    const body = pdf.splitTextToSize(letter.body || "",168);
 
-    // LETTER BODY
-    const bodyLines = pdf.splitTextToSize(
-        letter.body || "",
-        168
-    );
-
-    pdf.setFontSize(11);
-
-    for (const line of bodyLines) {
-        if (y > 225) {
+    for (const line of body) {
+        if (y > 265) {
             pdf.addPage();
-            drawZigzag();
+            frame();
             y = 25;
         }
-
-        pdf.text(line, 20, y);
-        y += 7;
+        pdf.text(line,20,y);
+        y += 6;
     }
 
-    // TWO AUTHORISED SIGNATURES
-    if (y > 222) {
+    if (y > 242) {
         pdf.addPage();
-        drawZigzag();
-        y = 35;
-    } else {
-        y = Math.max(y + 22, 235);
+        frame();
+        y = 30;
     }
 
-    pdf.setDrawColor(...GOLD);
-    pdf.line(18, y - 7, 192, y - 7);
+    y += 12;
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(9.5);
+    pdf.text("Authorised Signatory",155,y,{align:"center"});
+    pdf.setFont("helvetica","normal");
+    pdf.text("International Human Rights Ambassadors Organisation",105,Math.min(y+10,270),{align:"center"});
 
-    const avinashSign = await imageToDataUrl(
-        "avinash_signature.png"
-    );
-
-    const afsarSign = await imageToDataUrl(
-        "afsar_signature.png"
-    );
-
-    // SIGNATURE 1
-    if (avinashSign) {
-        pdf.addImage(
-            avinashSign, "PNG",
-            27, y, 48, 17
-        );
-    }
-
-    pdf.setDrawColor(...BLUE);
-    pdf.line(22, y + 19, 88, y + 19);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8);
-    pdf.text(
-        "Dr. Avinash Dhananjay Sakunde",
-        55, y + 25, { align: "center" }
-    );
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7);
-    pdf.text(
-        "International President",
-        55, y + 30, { align: "center" }
-    );
-
-    // SIGNATURE 2
-    if (afsarSign) {
-        pdf.addImage(
-            afsarSign, "PNG",
-            132, y, 48, 17
-        );
-    }
-
-    pdf.setDrawColor(...BLUE);
-    pdf.line(122, y + 19, 188, y + 19);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8);
-    pdf.text(
-        "Dr. Afsar Chand Kureshi",
-        155, y + 25, { align: "center" }
-    );
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7);
-    pdf.text(
-        "Authorised Signatory",
-        155, y + 30, { align: "center" }
-    );
-
-    // FOOTER
-    pdf.setFontSize(7);
-    pdf.setTextColor(...BLUE);
-
-    pdf.text(
-        "Official Email: info@ihrao.uk | Website: www.ihrao.uk",
-        105, 278, { align: "center" }
-    );
-
-    pdf.setFontSize(6);
-    pdf.text(
-        "International Human Rights Ambassadors Organisation",
-        105, 282, { align: "center" }
-    );
-
-    const fileId = String(letter.memberId || "Member")
-        .replace(/[^a-zA-Z0-9_-]/g, "_");
-
-    pdf.save("IHRAO_Appointment_Letter_" + fileId + ".pdf");
+    pdf.save("IHRAO_Appointment_Letter_" + (letter.memberId || "Member") + ".pdf");
 }
-
 
 /* QR LIBRARY */
 
