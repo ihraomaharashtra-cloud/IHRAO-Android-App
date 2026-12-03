@@ -8,408 +8,30 @@
 
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#eef3fa;margin:0;padding:18px;color:#222}
-.container,.dashboard{max-width:850px;margin:22px auto;background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #ccd3df}
-.container{max-width:460px;text-align:center}
-.dashboard{display:none}
-h2,h3{text-align:center;color:#07519a}
-.logo-row{display:flex;justify-content:center;gap:8px;align-items:center}
-.logo-row img{width:29%;height:85px;object-fit:contain}
+:root{--blue:#07519a;--navy:#123d70;--gold:#c49a32;--pale:#eef3fa}
+body{font-family:Arial,sans-serif;background:var(--pale);margin:0;padding:18px;color:#222}
+.container,.dashboard{max-width:850px;margin:22px auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 15px #ccd3df}
+.container{max-width:460px;text-align:center}.dashboard{display:none}
+h2,h3{text-align:center;color:var(--blue)}
+.logo-row{display:flex;justify-content:center;gap:10px;align-items:center}.logo-row img{width:29%;height:82px;object-fit:contain}
 input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #bbc5d2;border-radius:7px;font-size:15px}
 textarea{min-height:100px;resize:vertical}
-button{width:100%;padding:12px;margin:7px 0;background:#07519a;color:white;border:0;border-radius:7px;font-size:15px;cursor:pointer}
-button.secondary{background:#526477}
-button.danger{background:#b00020}
-button.success{background:#168044}
-button.small{width:auto;padding:8px 12px;font-size:13px}
-.info{background:#f0f4fa;padding:13px;margin:9px 0;border-radius:8px;overflow-wrap:anywhere}
-.message{color:#b00020;white-space:pre-wrap}
-.section{border-top:1px solid #ddd;margin-top:22px;padding-top:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.footer{text-align:center;color:#667;font-size:12px;margin:20px}
-.hidden{display:none!important}
-.letter-card{border:1px solid #ddd;padding:12px;border-radius:8px;margin:10px 0}
-
-
-
-/* IHRAO PROFESSIONAL DIGITAL ID CARD */
-
-.idcard {
-    width: 100%;
-    max-width: 720px;
-    min-height: 390px;
-    margin: 22px auto;
-    padding: 18px;
-    border: 3px solid #123d70;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #ffffff, #eaf3ff);
-    color: #142d4e;
-    text-align: center;
-    overflow: hidden;
-    box-shadow: 0 5px 18px rgba(0,0,0,0.15);
-    position: relative;
-}
-
-.idcard-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    border-bottom: 3px solid #c49a32;
-    padding-bottom: 10px;
-}
-
-.idcard-header img {
-    width: 70px;
-    height: 65px;
-    object-fit: contain;
-}
-
-.idcard-header-text {
-    flex: 1;
-    text-align: center;
-}
-
-.idcard-header h3 {
-    font-size: 17px;
-    margin: 4px;
-    color: #123d70;
-    font-weight: 800;
-}
-
-.idcard-header p {
-    font-size: 11px;
-    margin: 5px;
-    color: #a27616;
-    font-weight: bold;
-}
-
-
-/* IHRAO ID CARD - FIXED LAYOUT */
-
-.idcard {
-    width: 100%;
-    max-width: 720px;
-    box-sizing: border-box;
-    overflow: hidden;
-}
-
-.idcard-main {
-    display: grid;
-    grid-template-columns: 125px minmax(0, 1fr) 125px;
-    gap: 12px;
-    align-items: start;
-    text-align: left;
-    padding: 8px 15px 12px;
-    box-sizing: border-box;
-    width: 100%;
-}
-
-.idcard-photo {
-    width: 120px;
-    height: 155px;
-    object-fit: cover;
-    border: 3px solid #c49a32;
-    border-radius: 9px;
-    background: white;
-    margin: 0;
-    box-sizing: border-box;
-}
-
-.idcard-data {
-    min-width: 0;
-    padding-top: 0;
-}
-
-.idcard-data p {
-    font-size: 13px;
-    margin: 7px 0;
-    padding-bottom: 5px;
-    border-bottom: 1px solid #d5dfeb;
-    overflow-wrap: anywhere;
-    font-weight: 500;
-}
-
-.idcard-qr {
-    width: 125px;
-    text-align: center;
-    justify-self: center;
-    margin: 0;
-}
-
-.idcard-qr img {
-    display: block;
-    width: 120px;
-    height: 120px;
-    object-fit: contain;
-    background: white;
-    padding: 4px;
-    border: 2px solid #123d70;
-    border-radius: 8px;
-    margin: 0 auto;
-    box-sizing: border-box;
-}
-
-.idcard-qr p {
-    font-size: 11px;
-    text-align: center;
-    font-weight: bold;
-    color: #123d70;
-    margin-top: 4px;
-}
-
-.idcard-footer {
-    border-top: 2px solid #c49a32;
-    padding-top: 10px;
-    font-size: 11px;
-    line-height: 1.6;
-    font-weight: bold;
-}
-
-.idcard-sign {
-    font-size: 15px;
-    font-weight: bold;
-    margin-top: 10px;
-    color: #123d70;
-}
-
-@media (max-width: 600px) {
-    .idcard {
-        padding: 10px;
-    }
-
-    .idcard-main {
-        grid-template-columns: 82px minmax(0, 1fr) 82px;
-        gap: 5px;
-        padding: 5px 3px 10px;
-    }
-
-    .idcard-photo {
-        width: 80px;
-        height: 115px;
-    }
-
-    .idcard-qr {
-        width: 82px;
-    }
-
-    .idcard-qr img {
-        width: 80px;
-        height: 80px;
-    }
-
-    .idcard-data p {
-        font-size: 9px;
-        margin: 5px 0;
-    }
-
-    .idcard-qr p {
-        font-size: 8px;
-    }
-
-    .idcard-footer {
-        font-size: 8px;
-    }
-
-    .idcard-sign {
-        font-size: 9px;
-    }
-}
-
-    .idcard {
-        padding: 14px;
-        overflow: hidden;
-    }
-
-    .idcard-main {
-        display: grid;
-        grid-template-columns: 105px minmax(0, 1fr) 105px;
-        gap: 5px;
-        padding: 8px 5px 12px;
-        align-items: start;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .idcard-photo {
-        width: 100px;
-        height: 135px;
-        max-width: 100%;
-        margin: 0;
-        box-sizing: border-box;
-    }
-
-    .idcard-data {
-        min-width: 0;
-    }
-
-    .idcard-data p {
-        font-size: 9px;
-        margin: 5px 0;
-        overflow-wrap: anywhere;
-    }
-
-    .idcard-qr {
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-        justify-self: center;
-        text-align: center;
-    }
-
-    .idcard-qr img {
-        display: block;
-        width: 100px;
-        height: 100px;
-        max-width: 100%;
-        margin: 0 auto;
-        box-sizing: border-box;
-    }
-
-    .idcard-qr p {
-        font-size: 8px;
-    }
-}
-/* BACK SIDE */
-
-.backcard {
-    text-align: left;
-    background: linear-gradient(135deg, #ffffff, #edf4ff);
-    padding: 22px;
-}
-
-.backcard h3 {
-    text-align: center;
-    color: #123d70;
-    border-bottom: 2px solid #c49a32;
-    padding-bottom: 10px;
-    font-size: 17px;
-}
-
-.backcard p {
-    font-size: 12px;
-    line-height: 1.5;
-    margin: 7px 0;
-    overflow-wrap: anywhere;
-}
-
-.back-logos {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 25px;
-    margin: 18px auto 5px;
-    border-top: 1px solid #c49a32;
-    padding-top: 12px;
-}
-
-.back-logos img {
-    width: 75px;
-    height: 60px;
-    object-fit: contain;
-}
-
-/* MOBILE RESPONSIVE */
-
-@media(max-width:600px) {
-    body {
-        padding: 8px;
-    }
-
-    .container, .dashboard {
-        padding: 14px;
-        margin: 10px auto;
-    }
-
-    .idcard {
-        padding: 10px;
-        min-height: auto;
-    }
-
-    .idcard-main {
-    display: grid !important;
-    grid-template-columns: 125px minmax(0, 1fr) 125px !important;
-    gap: 8px !important;
-    padding: 5px 12px 12px !important;
-    align-items: start !important;
-    box-sizing: border-box;
-}
-
-.idcard-photo {
-    width: 120px !important;
-    height: 155px !important;
-    margin: 0 !important;
-    object-fit: cover;
-    box-sizing: border-box;
-}
-
-.idcard-qr {
-    width: 125px;
-    margin: 0 !important;
-    justify-self: center;
-    text-align: center;
-}
-
-.idcard-qr img {
-    width: 120px !important;
-    height: 120px !important;
-    margin: 0 auto;
-    display: block;
-    box-sizing: border-box;
-}
-.idcard-header img {
-    width: 42px;
-    height: 42px;
-}
-
-.idcard-header h3 {
-    font-size: 10px;
-}
-
-.idcard-header p {
-    font-size: 8px;
-}
-
-.idcard-data p {
-    font-size: 9px;
-    margin: 6px 0;
-}
-
-.idcard-qr p {
-    font-size: 8px;
-}
-
-.idcard-footer {
-    font-size: 8px;
-}
-
-.idcard-sign {
-    font-size: 12px;
-}
-
-    .idcard-sign {
-        font-size: 12px;
-    }
-
-    .backcard {
-        padding: 12px;
-    }
-
-    .backcard p {
-        font-size: 10px;
-    }
-
-    .back-logos {
-        gap: 12px;
-    }
-
-    .back-logos img {
-        width: 55px;
-        height: 45px;
-    }
-}
-
-   </style>
+button{width:100%;padding:12px;margin:7px 0;background:var(--blue);color:#fff;border:0;border-radius:7px;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(.94)}button.secondary{background:#526477}button.danger{background:#b00020}button.success{background:#168044}button.small{width:auto;padding:8px 12px;font-size:13px}
+.info{background:#f0f4fa;padding:13px;margin:9px 0;border-radius:8px;overflow-wrap:anywhere}.message{color:#b00020;white-space:pre-wrap}
+.section{border-top:1px solid #ddd;margin-top:22px;padding-top:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.footer{text-align:center;color:#667;font-size:12px;margin:20px}.hidden{display:none!important}.letter-card{border:1px solid #ddd;padding:12px;border-radius:8px;margin:10px 0}
+/* Digital ID card preview */
+.idcard,.backcard{width:100%;max-width:720px;min-height:350px;margin:18px auto;padding:18px;border:3px solid var(--navy);border-radius:15px;background:linear-gradient(135deg,#fff,#eaf3ff);color:#142d4e;box-shadow:0 5px 18px #0002;position:relative;overflow:hidden}
+.idcard:before,.backcard:before{content:'IHRAO';position:absolute;inset:36% 0 auto;text-align:center;font-size:72px;font-weight:800;letter-spacing:8px;color:#123d70;opacity:.055;pointer-events:none}
+.idcard-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid var(--gold);padding-bottom:9px;position:relative}
+.idcard-header img{width:58px;height:55px;object-fit:contain}.idcard-header-text{flex:1;text-align:center}.idcard-header h3{font-size:16px;margin:4px;color:var(--navy)}.idcard-header p{font-size:10px;margin:4px;color:#936d16;font-weight:bold}
+.idcard-main{display:grid;grid-template-columns:130px 1fr 125px;gap:14px;align-items:center;padding:14px 4px;position:relative}.idcard-photo{width:120px;height:150px;object-fit:cover;border:2px solid var(--navy);border-radius:5px}.idcard-data{text-align:left}.idcard-data p{font-size:13px;margin:8px 0;overflow-wrap:anywhere}.idcard-qr img{width:115px;height:115px;object-fit:contain}.idcard-qr p{text-align:center;font-size:10px;font-weight:bold}
+.idcard-footer{text-align:center;border-top:2px solid var(--gold);padding-top:8px;font-size:11px;position:relative}.idcard-sign{text-align:right;font-weight:bold;margin-top:12px;font-size:12px;position:relative}
+.backcard h3{position:relative}.backcard p{font-size:12px;line-height:1.45;position:relative}.back-logos{display:flex;justify-content:center;gap:28px;margin-top:12px;position:relative}.back-logos img{width:75px;height:55px;object-fit:contain}
+@media(max-width:600px){body{padding:8px}.container,.dashboard{padding:14px;margin:10px auto}.idcard,.backcard{padding:10px;min-height:0}.idcard-main{grid-template-columns:90px 1fr 82px;gap:7px}.idcard-photo{width:85px;height:110px}.idcard-qr img{width:78px;height:78px}.idcard-data p{font-size:10px;margin:6px 0}.idcard-header img{width:40px;height:40px}.idcard-header h3{font-size:10px}.idcard-header p{font-size:8px}.idcard-footer{font-size:8px}.backcard p{font-size:10px}.back-logos{gap:12px}.back-logos img{width:55px;height:45px}}
+@media print{body{background:#fff;padding:0}.container,.dashboard{box-shadow:none;margin:0;max-width:none}.no-print{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -517,6 +139,7 @@ style="max-width:650px;text-align:left">
 <!-- ADMIN DASHBOARD -->
 <div class="dashboard" id="adminDashboard">
     <h2>ADMIN DASHBOARD</h2>
+    <p class="info">Admin अधिकार: सदस्य मंजुरी, तक्रार व्यवस्थापन व Appointment Letter. Super Admin अधिकार खातेतील role नुसार लागू होतील.</p>
 
     <div class="grid">
         <button onclick="loadMembers()">All Members</button>
@@ -846,6 +469,12 @@ async function memberLogin() {
 
         hideAllPanels();
         document.getElementById("memberDashboard").style.display = "block";
+        // Login झाल्यावर Digital ID आणि Appointment Letters आपोआप उपलब्ध करा.
+        setTimeout(() => {
+            showMyDigitalID();
+            loadMyLetters();
+            loadMyComplaints();
+        }, 150);
 
     } catch (error) {
         showMessage(error.message);
@@ -1287,89 +916,108 @@ async function downloadLetterPdf(letter) {
         alert("PDF Library Load झाली नाही. Page Refresh करा.");
         return;
     }
-
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
-
-    function frame() {
-        pdf.setDrawColor(0,125,150);
-        pdf.setLineWidth(0.8);
-        pdf.rect(12,12,186,273);
-    }
-
-    frame();
-
+    const blue = [0, 64, 125];
+    const gold = [190, 145, 45];
     const logo = await imageToDataUrl("ihrao_logo.png");
     const iso = await imageToDataUrl("iso_logo.png");
     const aiaf = await imageToDataUrl("aiaf_logo.png");
-
-    if (logo) pdf.addImage(logo,"PNG",82,16,46,30);
-    if (iso) pdf.addImage(iso,"PNG",18,18,28,25);
-    if (aiaf) pdf.addImage(aiaf,"PNG",164,18,28,25);
-
-    pdf.setTextColor(0,70,130);
-    pdf.setFont("helvetica","bold");
-    pdf.setFontSize(14);
-    pdf.text("INTERNATIONAL HUMAN RIGHTS",105,51,{align:"center"});
-    pdf.text("AMBASSADORS ORGANISATION",105,58,{align:"center"});
-
-    pdf.setFont("helvetica","normal");
-    pdf.setFontSize(9);
-    pdf.text("Official Member Appointment Letter",105,64,{align:"center"});
-    pdf.line(18,68,192,68);
-
-    pdf.setFont("helvetica","bold");
-    pdf.setFontSize(14);
-    pdf.text(letter.title || "APPOINTMENT LETTER",105,78,{align:"center"});
-
     const photo = await imageToDataUrl(letter.memberPhotoUrl || letter.photoUrl || "");
-    if (photo) pdf.addImage(photo,"PNG",158,86,32,38);
 
-    pdf.setFont("helvetica","normal");
-    pdf.setTextColor(35,35,35);
-    pdf.setFontSize(10);
-
-    const details = [
-        "Date: " + (letter.letterDate || ""),
-        "Name: " + (letter.memberName || ""),
-        "Member ID: " + (letter.memberId || ""),
-        "Designation: " + (letter.designation || ""),
-        "District: " + (letter.district || "")
-    ];
-
-    let y = 89;
-    details.forEach(line => {
-        const wrapped = pdf.splitTextToSize(line, photo ? 125 : 168);
-        pdf.text(wrapped,20,y);
-        y += wrapped.length * 6 + 1;
-    });
-
-    y += 4;
-    const body = pdf.splitTextToSize(letter.body || "",168);
-
-    for (const line of body) {
-        if (y > 265) {
-            pdf.addPage();
-            frame();
-            y = 25;
+    function zigzagBorder() {
+        // Decorative blue zig-zag double frame around each page.
+        pdf.setDrawColor(...blue); pdf.setLineWidth(0.55);
+        const left=10, right=200, top=10, bottom=287, step=4, amp=1.5;
+        for (const [a,b] of [[top,left],[bottom,left]]) {
+            let pts=[]; for(let x=left;x<=right;x+=step) pts.push([x,a+(Math.floor((x-left)/step)%2?amp:-amp)]);
+            for(let i=0;i<pts.length-1;i++) pdf.line(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
         }
-        pdf.text(line,20,y);
-        y += 6;
+        for (const x of [left,right]) {
+            let pts=[]; for(let y=top;y<=bottom;y+=step) pts.push([x+(Math.floor((y-top)/step)%2?amp:-amp),y]);
+            for(let i=0;i<pts.length-1;i++) pdf.line(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
+        }
+        pdf.setDrawColor(...gold); pdf.setLineWidth(0.25); pdf.rect(14,14,182,269);
     }
-
-    if (y > 242) {
-        pdf.addPage();
-        frame();
-        y = 30;
+    function watermark() {
+        pdf.saveGraphicsState();
+        try { pdf.setGState(new pdf.GState({opacity:0.07})); } catch(e) {}
+        pdf.setTextColor(blue[0],blue[1],blue[2]); pdf.setFont("helvetica","bold"); pdf.setFontSize(54);
+        pdf.text("IHRAO",105,155,{align:"center",angle:35});
+        pdf.restoreGraphicsState();
     }
+    function header() {
+        if(iso) pdf.addImage(iso,"PNG",19,17,27,23);
+        if(logo) pdf.addImage(logo,"PNG",83,15,44,27);
+        if(aiaf) pdf.addImage(aiaf,"PNG",164,17,27,23);
+        pdf.setTextColor(...blue); pdf.setFont("helvetica","bold"); pdf.setFontSize(13);
+        pdf.text("INTERNATIONAL HUMAN RIGHTS",105,48,{align:"center"});
+        pdf.text("AMBASSADORS ORGANISATION",105,55,{align:"center"});
+        pdf.setFont("helvetica","normal"); pdf.setFontSize(8);
+        pdf.text("MCA Reg. No. U85300PN2020NPL196631  |  NITI Unique ID: MH/2021/0276204",105,61,{align:"center"});
+        pdf.setFontSize(7.5);
+        pdf.text("www.ihrao.uk  |  info@ihrao.uk",105,66,{align:"center"});
+        pdf.setDrawColor(...gold); pdf.setLineWidth(0.8); pdf.line(19,70,191,70);
+    }
+    function pageFrame(){ zigzagBorder(); watermark(); header(); }
+    pageFrame();
+    pdf.setTextColor(30,30,30); pdf.setFont("helvetica","bold"); pdf.setFontSize(13);
+    pdf.text((letter.title || "APPOINTMENT LETTER").toUpperCase(),105,81,{align:"center"});
+    pdf.setFont("helvetica","normal"); pdf.setFontSize(9);
+    pdf.text("Date: " + (letter.letterDate || new Date().toLocaleDateString("en-IN")),20,91);
+    if(photo) pdf.addImage(photo,"PNG",160,85,29,35);
+    const details=[
+        "Name: "+(letter.memberName||""),
+        "Member ID: "+(letter.memberId||""),
+        "Designation: "+(letter.designation||""),
+        "District: "+(letter.district||"")
+    ];
+    let y=103;
+    details.forEach(t=>{pdf.text(t,20,y);y+=7;});
+    y=Math.max(y,127)+4;
+    pdf.setFontSize(10);
+    const paragraphs=String(letter.body||"").split(/\n+/);
+    for(const para of paragraphs){
+        const lines=pdf.splitTextToSize(para,170);
+        for(const line of lines){
+            if(y>266){ pdf.addPage(); pageFrame(); y=84; }
+            pdf.text(line,20,y); y+=5.5;
+        }
+        y+=3;
+    }
+    if(y>245){pdf.addPage();pageFrame();y=225;}
+    y=Math.max(y+12,245);
+    pdf.setFont("helvetica","bold");pdf.setFontSize(9);
+    pdf.text("Authorised Signatories",105,y,{align:"center"});
+    pdf.setFont("helvetica","normal");pdf.setFontSize(8);
+    pdf.text("Dr. Satish Kelshikar  |  Dr. Afsar Chand Qureshi  |  Dr. Avinash D. Sakunde",105,y+7,{align:"center"});
+    pdf.setFontSize(7);
+    pdf.text("International Office: 110 - Roehampton, Vale London, United Kingdom.",105,274,{align:"center"});
+    pdf.text("Head Office: A-5B /154 Shanti Kunj Paschim Vihar West New Delhi - 63.",105,278,{align:"center"});
+    pdf.text("Pune Office: 20 / 22, Vijaynagar Dighi, Pune - 411015.",105,282,{align:"center"});
 
-    y += 12;
-    pdf.setFont("helvetica","bold");
-    pdf.setFontSize(9.5);
-    pdf.text("Authorised Signatory",155,y,{align:"center"});
-    pdf.setFont("helvetica","normal");
-    pdf.text("International Human Rights Ambassadors Organisation",105,Math.min(y+10,270),{align:"center"});
-
+    // Page two: appointment responsibilities and official terms.
+    pdf.addPage(); pageFrame();
+    pdf.setTextColor(...blue);pdf.setFont("helvetica","bold");pdf.setFontSize(13);
+    pdf.text("TERMS, RESPONSIBILITIES & GUIDELINES",105,83,{align:"center"});
+    pdf.setTextColor(35,35,35);pdf.setFont("helvetica","normal");pdf.setFontSize(9.5);
+    const terms=[
+      "1. The appointee shall perform the assigned responsibilities honestly and in accordance with the organisation's objectives and policies.",
+      "2. The appointee shall respect human rights, dignity, equality and applicable laws while carrying out organisational activities.",
+      "3. The appointee shall not make unauthorised financial, legal or official commitments on behalf of the organisation.",
+      "4. The appointment and identity credentials remain subject to verification and the organisation's written directions.",
+      "5. The appointee shall protect confidential organisational and member information and use it only for authorised purposes.",
+      "6. Any misuse of the organisation's name, logo, identity card or appointment letter may result in suspension or cancellation of the appointment.",
+      "7. The organisation may amend responsibilities or withdraw this appointment in accordance with its governing policies.",
+      "8. This letter is an organisational appointment document and does not by itself create a government position or statutory authority."
+    ];
+    y=99;
+    for(const t of terms){const lines=pdf.splitTextToSize(t,168);pdf.text(lines,20,y);y+=lines.length*5.2+6;}
+    pdf.setFont("helvetica","bold");pdf.setFontSize(9);
+    pdf.text("For and on behalf of IHRAO",105,250,{align:"center"});
+    pdf.setFont("helvetica","normal");pdf.setFontSize(8);
+    pdf.text("Please verify this appointment through the official website: www.ihrao.uk",105,258,{align:"center"});
+    pdf.text("Email: info@ihrao.uk",105,264,{align:"center"});
     pdf.save("IHRAO_Appointment_Letter_" + (letter.memberId || "Member") + ".pdf");
 }
 
@@ -1624,10 +1272,10 @@ async function downloadMyIdPdf() {
     // Member photo on left
     const photoData = await imageToDataUrl(m.photoUrl || "");
     if (photoData) {
-        pdf.addImage(photoData,"PNG",4,19,17,22);
+        pdf.addImage(photoData,"PNG",4,17,19,24);
     } else {
         pdf.setDrawColor(150,150,150);
-        pdf.rect(4,19,17,22);
+        pdf.rect(4,17,19,24);
         pdf.setFontSize(5);
         pdf.setTextColor(80,80,80);
         pdf.text("PHOTO",12.5,31,{align:"center"});
@@ -1653,7 +1301,7 @@ async function downloadMyIdPdf() {
     });
 
     // QR on right
-    pdf.addImage(currentIdQr,"PNG",64,19,17,17);
+    pdf.addImage(currentIdQr,"PNG",63,17,19,19);
     pdf.setFont("helvetica","bold");
     pdf.setFontSize(5);
     pdf.text("SCAN TO VERIFY",72.5,38,{align:"center"});
@@ -1739,6 +1387,20 @@ async function submitComplaint() {
     }
 }
 
+
+async function loadMyComplaints() {
+    const area=document.getElementById("myLetters");
+    const user=auth.currentUser; if(!user) return;
+    try {
+      const snap=await db.collection("Complaints").where("memberUid","==",user.uid).get();
+      const box=document.createElement("div"); box.className="info";
+      const h=document.createElement("h3"); h.textContent="My Complaints & Replies"; box.appendChild(h);
+      if(snap.empty){const p=document.createElement("p");p.textContent="अद्याप तक्रार नोंदवलेली नाही.";box.appendChild(p);}
+      snap.forEach(d=>{const c=d.data();const p=document.createElement("p");p.textContent="तक्रार: "+(c.complaint||"")+" | स्थिती: "+(c.status||"submitted")+" | Admin Reply: "+(c.adminReply||"उत्तर प्रतीक्षेत");box.appendChild(p);});
+      const old=document.getElementById("myComplaintStatus"); if(old) old.remove(); box.id="myComplaintStatus"; area.parentNode.appendChild(box);
+    } catch(e){console.warn("Complaint list:",e.message);}
+}
+
 /* ADMIN COMPLAINTS */
 
 async function loadComplaints() {
@@ -1778,7 +1440,19 @@ async function loadComplaints() {
                 "success small"
             );
 
+            const replyButton = makeButton("Admin Reply", async () => {
+                const reply = prompt("सदस्यासाठी उत्तर लिहा:", c.adminReply || "");
+                if (reply === null) return;
+                try {
+                    await db.collection("Complaints").doc(doc.id).update({
+                        adminReply: reply.trim(), replyAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        repliedBy: auth.currentUser.uid
+                    });
+                    alert("उत्तर सेव्ह झाले."); loadComplaints();
+                } catch(e) { alert("Reply Error: " + e.message); }
+            }, "small");
             item.appendChild(statusButton);
+            item.appendChild(replyButton);
             results.appendChild(item);
         });
 
