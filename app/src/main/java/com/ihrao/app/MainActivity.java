@@ -356,7 +356,33 @@ private void showDigitalId(DocumentSnapshot doc) {
 
     // Double border: gold outer + navy inner. Watermark remains underneath.
     front.setBackground(createIdCardBorderBackground());
-    
+    addIhraoWatermark(front);
+    // THREE ORGANISATION LOGOS
+LinearLayout logoRow = new LinearLayout(this);
+logoRow.setOrientation(LinearLayout.HORIZONTAL);
+logoRow.setGravity(Gravity.CENTER);
+
+ImageView ihraoLogo = new ImageView(this);
+ihraoLogo.setImageResource(R.drawable.ihrao_logo);
+ihraoLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+ImageView isoLogo = new ImageView(this);
+isoLogo.setImageResource(R.drawable.iso_logo);
+isoLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+ImageView aiafLogo = new ImageView(this);
+aiafLogo.setImageResource(R.drawable.aiaf_logo);
+aiafLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+LinearLayout.LayoutParams logoParams =
+        new LinearLayout.LayoutParams(65, 65);
+logoParams.setMargins(8, 0, 8, 8);
+
+logoRow.addView(ihraoLogo, logoParams);
+logoRow.addView(isoLogo, logoParams);
+logoRow.addView(aiafLogo, logoParams);
+
+front.addView(logoRow);
     addIdCardText(front, "INTERNATIONAL HUMAN RIGHTS",
             16, blue, true);
     addIdCardText(front, "AMBASSADORS ORGANISATION",
@@ -521,30 +547,16 @@ private void showDigitalId(DocumentSnapshot doc) {
     addIdCardText(front, "Website: www.ihrao.uk",
             10, blue, true);
 
-    // AUTHORISED SIGNATURE
-    addIdCardText(front, "AUTHORISED SIGNATORY",
-            11, Color.DKGRAY, true);
+    // ONLY DR. AVINASH SIGNATURE
+ImageView signatureView = new ImageView(this);
+signatureView.setImageResource(R.drawable.avinash_signature);
+signatureView.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-    ImageView signatureView = new ImageView(this);
-    Bitmap signature = BitmapFactory.decodeResource(
-            getResources(), R.drawable.avinash_signature);
+LinearLayout.LayoutParams signParams =
+        new LinearLayout.LayoutParams(150, 55);
+signParams.gravity = Gravity.CENTER;
 
-    if (signature != null) {
-        signatureView.setImageBitmap(signature);
-        signatureView.setAdjustViewBounds(true);
-        signatureView.setMaxHeight(45);
-        signatureView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        front.addView(signatureView);
-    }
-
-    addIdCardText(front, "Dr. Avinash D. Sakunde",
-            12, Color.BLACK, true);
-    addIdCardText(front, "International President - IHRAO",
-            10, Color.DKGRAY, false);
-    addIdCardText(front,
-            "This card is subject to verification by IHRAO.",
-            9, Color.GRAY, false);
-
+front.addView(signatureView, signParams);
     // ================= BACK SIDE =================
 
     LinearLayout back = new LinearLayout(this);
@@ -552,7 +564,30 @@ private void showDigitalId(DocumentSnapshot doc) {
     back.setPadding(22, 25, 22, 25);
     // Same double border on the reverse side; retained in PDF rendering.
     back.setBackground(createIdCardBorderBackground());
-    
+    addIhraoWatermark(back);
+    LinearLayout backLogoRow = new LinearLayout(this);
+backLogoRow.setOrientation(LinearLayout.HORIZONTAL);
+backLogoRow.setGravity(Gravity.CENTER);
+
+int[] backLogos = {
+        R.drawable.ihrao_logo,
+        R.drawable.iso_logo,
+        R.drawable.aiaf_logo
+};
+
+for (int logo : backLogos) {
+    ImageView image = new ImageView(this);
+    image.setImageResource(logo);
+    image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+    LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(55, 55);
+    params.setMargins(8, 5, 8, 5);
+
+    backLogoRow.addView(image, params);
+}
+
+back.addView(backLogoRow);
     addIdCardText(back, "INTERNATIONAL HUMAN RIGHTS",
             16, blue, true);
     addIdCardText(back, "AMBASSADORS ORGANISATION",
@@ -615,6 +650,17 @@ private void showDigitalId(DocumentSnapshot doc) {
 
     addButton("Back to Profile", this::reloadMemberProfile);
 }
+  private void addIhraoWatermark(LinearLayout card) {
+    ImageView watermark = new ImageView(this);
+    watermark.setImageResource(R.drawable.ihrao_logo);
+    watermark.setAlpha(0.10f);
+    watermark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+    watermark.setLayoutParams(new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 180));
+
+    card.addView(watermark, 0);
+}  
 // ================= WATERMARK BACKGROUND =================
 
 private android.graphics.drawable.Drawable createIdCardBorderBackground() {
