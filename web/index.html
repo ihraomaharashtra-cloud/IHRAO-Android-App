@@ -1175,96 +1175,258 @@ async function imageToDataUrl(url) {
 
 /* APPOINTMENT LETTER PDF */
 
+
+/* IHRAO PROFESSIONAL APPOINTMENT LETTER PDF */
+
 async function downloadLetterPdf(letter) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF Library Load झाली नाही. Page Refresh करा.");
+        alert("PDF Library Load झाली नाही. Refresh करा.");
         return;
     }
 
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
 
-    function frame() {
-        pdf.setDrawColor(0,125,150);
-        pdf.setLineWidth(0.8);
-        pdf.rect(12,12,186,273);
+    const W = 210;
+    const H = 297;
+
+    const BLUE = [5, 55, 115];
+    const GOLD = [190, 145, 40];
+
+    // BLUE ZIGZAG BORDER
+    function drawZigzag() {
+        pdf.setDrawColor(...BLUE);
+        pdf.setLineWidth(0.65);
+
+        const step = 4;
+        const x1 = 9, x2 = 201;
+        const y1 = 9, y2 = 288;
+
+        for (let x = x1; x < x2; x += step) {
+            pdf.line(x, y1, x + 2, y1 + 2);
+            pdf.line(x + 2, y1 + 2, x + 4, y1);
+            pdf.line(x, y2, x + 2, y2 - 2);
+            pdf.line(x + 2, y2 - 2, x + 4, y2);
+        }
+
+        for (let y = y1; y < y2; y += step) {
+            pdf.line(x1, y, x1 + 2, y + 2);
+            pdf.line(x1 + 2, y + 2, x1, y + 4);
+            pdf.line(x2, y, x2 - 2, y + 2);
+            pdf.line(x2 - 2, y + 2, x2, y + 4);
+        }
     }
 
-    frame();
+    // LETTERHEAD
+    async function drawLetterhead() {
+        drawZigzag();
 
-    const logo = await imageToDataUrl("ihrao_logo.png");
-    const iso = await imageToDataUrl("iso_logo.png");
-    const aiaf = await imageToDataUrl("aiaf_logo.png");
+        const iso = await imageToDataUrl("iso_logo.png");
+        const logo = await imageToDataUrl("ihrao_logo.png");
+        const aiaf = await imageToDataUrl("aiaf_logo.png");
 
-    if (logo) pdf.addImage(logo,"PNG",82,16,46,30);
-    if (iso) pdf.addImage(iso,"PNG",18,18,28,25);
-    if (aiaf) pdf.addImage(aiaf,"PNG",164,18,28,25);
+        if (iso) pdf.addImage(iso, "PNG", 17, 15, 25, 23);
+        if (logo) pdf.addImage(logo, "PNG", 86, 13, 38, 27);
+        if (aiaf) pdf.addImage(aiaf, "PNG", 168, 15, 25, 23);
 
-    pdf.setTextColor(0,70,130);
-    pdf.setFont("helvetica","bold");
+        // WATERMARK
+        if (logo) {
+            try {
+                pdf.saveGraphicsState();
+                pdf.setGState(new pdf.GState({ opacity: 0.10 }));
+                pdf.addImage(logo, "PNG", 55, 105, 100, 75);
+                pdf.restoreGraphicsState();
+            } catch (e) {
+                // Watermark is optional if transparency is unsupported.
+            }
+        }
+
+        pdf.setTextColor(...BLUE);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(13);
+
+        pdf.text("INTERNATIONAL HUMAN RIGHTS", 105, 46, {
+            align: "center"
+        });
+
+        pdf.text("AMBASSADORS ORGANISATION", 105, 53, {
+            align: "center"
+        });
+
+        pdf.setFontSize(8);
+        pdf.setFont("helvetica", "normal");
+
+        pdf.text("OFFICIAL APPOINTMENT LETTER", 105, 60, {
+            align: "center"
+        });
+
+        pdf.setFontSize(7);
+        pdf.text(
+            "MCA Registration No: U85300PN2020NPL196631",
+            105, 65, { align: "center" }
+        );
+
+        pdf.text(
+            "NITI Unique ID: MH/2021/0276204",
+            105, 69, { align: "center" }
+        );
+
+        pdf.setDrawColor(...GOLD);
+        pdf.setLineWidth(1);
+        pdf.line(18, 73, 192, 73);
+    }
+
+    // FIRST PAGE
+    await drawLetterhead();
+
+    pdf.setTextColor(...BLUE);
+    pdf.setFont("helvetica", "bold");
     pdf.setFontSize(14);
-    pdf.text("INTERNATIONAL HUMAN RIGHTS",105,51,{align:"center"});
-    pdf.text("AMBASSADORS ORGANISATION",105,58,{align:"center"});
 
-    pdf.setFont("helvetica","normal");
-    pdf.setFontSize(9);
-    pdf.text("Official Member Appointment Letter",105,64,{align:"center"});
-    pdf.line(18,68,192,68);
+    pdf.text(
+        letter.title || "APPOINTMENT LETTER",
+        105, 84, { align: "center" }
+    );
 
-    pdf.setFont("helvetica","bold");
-    pdf.setFontSize(14);
-    pdf.text(letter.title || "APPOINTMENT LETTER",105,78,{align:"center"});
-
-    const photo = await imageToDataUrl(letter.memberPhotoUrl || letter.photoUrl || "");
-    if (photo) pdf.addImage(photo,"PNG",158,86,32,38);
-
-    pdf.setFont("helvetica","normal");
-    pdf.setTextColor(35,35,35);
+    pdf.setTextColor(30, 30, 30);
+    pdf.setFont("helvetica", "normal");
     pdf.setFontSize(10);
+
+    const photo = await imageToDataUrl(
+        letter.memberPhotoUrl || letter.photoUrl || ""
+    );
+
+    if (photo) {
+        pdf.addImage(photo, "PNG", 158, 91, 32, 38);
+    }
+
+    let y = 94;
 
     const details = [
         "Date: " + (letter.letterDate || ""),
-        "Name: " + (letter.memberName || ""),
+        "Member Name: " + (letter.memberName || ""),
         "Member ID: " + (letter.memberId || ""),
         "Designation: " + (letter.designation || ""),
         "District: " + (letter.district || "")
     ];
 
-    let y = 89;
     details.forEach(line => {
-        const wrapped = pdf.splitTextToSize(line, photo ? 125 : 168);
-        pdf.text(wrapped,20,y);
-        y += wrapped.length * 6 + 1;
+        pdf.text(pdf.splitTextToSize(line, 125), 20, y);
+        y += 7;
     });
 
-    y += 4;
-    const body = pdf.splitTextToSize(letter.body || "",168);
+    y = Math.max(y + 10, photo ? 137 : y + 5);
 
-    for (const line of body) {
-        if (y > 265) {
+    // LETTER BODY
+    const bodyLines = pdf.splitTextToSize(
+        letter.body || "",
+        168
+    );
+
+    pdf.setFontSize(11);
+
+    for (const line of bodyLines) {
+        if (y > 225) {
             pdf.addPage();
-            frame();
+            drawZigzag();
             y = 25;
         }
-        pdf.text(line,20,y);
-        y += 6;
+
+        pdf.text(line, 20, y);
+        y += 7;
     }
 
-    if (y > 242) {
+    // TWO AUTHORISED SIGNATURES
+    if (y > 222) {
         pdf.addPage();
-        frame();
-        y = 30;
+        drawZigzag();
+        y = 35;
+    } else {
+        y = Math.max(y + 22, 235);
     }
 
-    y += 12;
-    pdf.setFont("helvetica","bold");
-    pdf.setFontSize(9.5);
-    pdf.text("Authorised Signatory",155,y,{align:"center"});
-    pdf.setFont("helvetica","normal");
-    pdf.text("International Human Rights Ambassadors Organisation",105,Math.min(y+10,270),{align:"center"});
+    pdf.setDrawColor(...GOLD);
+    pdf.line(18, y - 7, 192, y - 7);
 
-    pdf.save("IHRAO_Appointment_Letter_" + (letter.memberId || "Member") + ".pdf");
+    const avinashSign = await imageToDataUrl(
+        "avinash_signature.png"
+    );
+
+    const afsarSign = await imageToDataUrl(
+        "afsar_signature.png"
+    );
+
+    // SIGNATURE 1
+    if (avinashSign) {
+        pdf.addImage(
+            avinashSign, "PNG",
+            27, y, 48, 17
+        );
+    }
+
+    pdf.setDrawColor(...BLUE);
+    pdf.line(22, y + 19, 88, y + 19);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8);
+    pdf.text(
+        "Dr. Avinash Dhananjay Sakunde",
+        55, y + 25, { align: "center" }
+    );
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(7);
+    pdf.text(
+        "International President",
+        55, y + 30, { align: "center" }
+    );
+
+    // SIGNATURE 2
+    if (afsarSign) {
+        pdf.addImage(
+            afsarSign, "PNG",
+            132, y, 48, 17
+        );
+    }
+
+    pdf.setDrawColor(...BLUE);
+    pdf.line(122, y + 19, 188, y + 19);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8);
+    pdf.text(
+        "Dr. Afsar Chand Kureshi",
+        155, y + 25, { align: "center" }
+    );
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(7);
+    pdf.text(
+        "Authorised Signatory",
+        155, y + 30, { align: "center" }
+    );
+
+    // FOOTER
+    pdf.setFontSize(7);
+    pdf.setTextColor(...BLUE);
+
+    pdf.text(
+        "Official Email: info@ihrao.uk | Website: www.ihrao.uk",
+        105, 278, { align: "center" }
+    );
+
+    pdf.setFontSize(6);
+    pdf.text(
+        "International Human Rights Ambassadors Organisation",
+        105, 282, { align: "center" }
+    );
+
+    const fileId = String(letter.memberId || "Member")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    pdf.save("IHRAO_Appointment_Letter_" + fileId + ".pdf");
 }
+
 
 /* QR LIBRARY */
 
