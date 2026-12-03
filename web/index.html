@@ -1117,8 +1117,10 @@ async function showMyDigitalID() {
 
         const qrLib = await ensureQRCodeLibrary();
 
-        // Member Verification QR Code
+        // MEMBER VERIFICATION QR CODE
+
 const verifyUrl = new URL(window.location.href);
+
 verifyUrl.search = "";
 verifyUrl.searchParams.set(
     "memberId",
@@ -1133,18 +1135,8 @@ currentIdQr = await qrLib.toDataURL(
         errorCorrectionLevel: "H"
     }
 );
-    width: 400,
-    margin: 2,
-    errorCorrectionLevel: "H"
-});
-        
-        currentIdQr = await qrLib.toDataURL(verifyUrl.toString(),{
-            width:400,
-            margin:2,
-            errorCorrectionLevel:"H"
-        });
 
-        area.innerHTML = "";
+area.innerHTML = "";
 
         const front = document.createElement("div");
         front.className = "idcard";
