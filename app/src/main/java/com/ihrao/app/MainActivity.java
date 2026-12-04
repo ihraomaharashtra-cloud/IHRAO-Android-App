@@ -715,7 +715,8 @@ private void showDigitalId(DocumentSnapshot doc) {
 // ================= WATERMARK BACKGROUND =================
 
 private android.graphics.drawable.Drawable createIdCardBorderBackground() {
-    final int blue = Color.rgb(0, 70, 160);
+    final int gold = Color.rgb(212, 175, 55);
+    final int navy = Color.rgb(0, 35, 90);
     final float density = getResources().getDisplayMetrics().density;
     final int outerWidth = Math.round(5 * density);
     final int innerWidth = Math.round(2 * density);
