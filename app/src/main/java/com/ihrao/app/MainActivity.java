@@ -943,6 +943,7 @@ private void showAdminDashboard() {
         setupLayout();
         addText("IHRAO ADMIN DASHBOARD", 24, Color.BLUE);
         addButton("All Members / Pending Approval", this::showMembers);
+        addButton("Refresh Members", this::showMembers);
         addButton("Office Bearers Management", this::showBearersAdmin);
         addButton("View Complaints", this::showAllComplaints);
         addButton("Issue Appointment Letter", this::showIssueLetter);
