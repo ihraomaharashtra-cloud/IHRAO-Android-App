@@ -344,6 +344,7 @@ private String safe(DocumentSnapshot doc, String key) {
 
 
 private void showDigitalId(DocumentSnapshot doc) {
+    Toast.makeText(this, "NEW ID CARD CODE", Toast.LENGTH_LONG).show();
     setupLayout();
 
     final int blue = Color.rgb(0, 70, 130);
